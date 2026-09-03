@@ -1,33 +1,111 @@
-= Prosjektoppgave Teknisk Kybernetikk - Davipe
+#import "conf.typ": statement
 
-Dette er min prosjektoppgave.
+#set document(
+  title: [Project Thesis Institute of Technical Cybernetics - Davipe]
+)
+
+#align(center + horizon,
+    title()
+)
+
+#show heading: set text(
+  size: 1em,
+  weight: "semibold",
+)
+#show heading: smallcaps
+
+#pagebreak()
+#outline()
+#pagebreak()
+
+#page(margin: (
+  top: 20em,
+  x: 14em,
+))[
+  = Abstract <sec-abstract>
+
+  This (paper? Project) introduced the theory of geometric control theory, as well as the
+  extension of the control barrier function framework to this setting.
+
+  #lorem(100)
+
+  Norsk versjon.
+]
+
+#pagebreak()
+
+#page(margin: (
+  top: 20em,
+))[
+  = Introduction <sec-introduction>
+
+  There is a lot of theory in this paper.
+]
 
 #set heading(numbering: "1.")
-= Abstract <sec-abstract>
 
-Skrev om Sheikh-Yerbuti integralet.
+= Preliminaries <sec-prelims>
 
-= Introduksjon <sec-introduction>
+#statement(
+  title: "B theorem", 
+  [
+    Let $A$ be a.
+    Then the complex-valued points of $A$ are in bijection with the set of field automorphisms
+    $phi.alt$ of the underlying field $K$.
+  ], 
+  [
+  #lorem(100)
 
-Hvordan staver man inntroduksjon egentlig?
+  #lorem(100)
+  ]
+)
 
-= Teori <sec-theory>
+#statement(
+  title: "", 
+  type: "Corollary",
+  ignoreProof: true,
+  [
+    Turns out that everything is easy! And we don't even need to prove it!
+  ], [
 
-Et meget vanskelig integral.
+  ]
+)
 
-== Bakgrunn i målteori <subseq-measuretheory>
+== Differential geometry
 
-Det er mye man skal kunne. Hadde vært bra å være jøde i dette tilfellet...
+We explain the theory of manifolds and vector bundles.
 
-=== Jordan-von-Neumann teoremet <subsubseq-JvN-thm>
+=== Topological spaces & Manifolds
 
-Har egentlig ikke noe med målteori å gjøre...
+Define topological space, manifold etc.
 
-= Resultater <sec-results>
+=== Bundles
+
+Define vector bundle, section, etc.
+
+=== Tangent and cotangent spaces
+
+Define tangent / cotangent spaces, etc.
+
+== Semialgebraic optimization theory
+
+== Control Barrier Functions in the classical setting
+
+
+
+= Theory <sec-theory>
+
+
+= Results <sec-results>
 
 Som beskrevet i @sec-theory implementerte vi Sheikh-Yerbuti integralet. Vi beregnet opp til
 svært høy nøyaktighet integralet av $x^2$.
 
-= Konklusjon
+= Conclusion
 
-Kolknusjon
+We use @semialgebraic and @bundles.
+
+
+= Bibliography
+
+#bibliography("bibliography.bib")
