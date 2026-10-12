@@ -12,7 +12,10 @@
     }
   }
 
-  show figure.where(kind: "statement"): it => align(left, it.body)
+  show figure.where(kind: "statement"): it => {
+    set block(breakable: true)
+    align(left, it.body)
+  }
 
   body
 }
@@ -68,4 +71,5 @@
 #let note(content, label:none) = statement(title: "", type: "Note", label: label, ignoreProof: true, italicContent: false, content, [])
 #let problem(title, content, label:none) = statement(title: title, type: "Problem", label: label, ignoreProof: true, italicContent: false, boxed: true, content, [])
 #let corollary(content, label:none) = statement(title: "", type: "Corollary", label: label, ignoreProof: true, italicContent: false, boxed: true, content, [])
+#let proofcorollary(content, proof, label:none) = statement(title: "", type: "Corollary", label: label, ignoreProof: false, italicContent: false, boxed: true, content, proof)
 

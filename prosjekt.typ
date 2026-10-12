@@ -1,4 +1,4 @@
-#import "conf.typ" as conf: statement, definition, remark, example, proposition, note, setup, theorem, namedproposition, problem, lemma, corollary
+#import "conf.typ" as conf: statement, definition, remark, example, proposition, note, setup, theorem, namedproposition, problem, lemma, corollary, proofcorollary
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #set document(
   title: [Control barrier functions on manifolds and SOS-based methods for 
@@ -37,6 +37,7 @@
 ]
 
 #pagebreak()
+#set page(numbering: "1 of 1")
 
 #page(margin: (
   top: 20em,
@@ -451,7 +452,7 @@ Now we can state the theorem as follows:
 
 #theorem("Nagumo-Bony-Brezis", [
   Let $F subset M$ be a closed subset of a smooth manifold and let $X$ be a vector field on $M$.
-  Then $F$ is forward invariant iff. $chevron xi, X(m) chevron.r <= 0$  for all $m in F$ and
+  Then $F$ is forward invariant iff. $chevron xi, X(m) chevron.r >= 0$  for all $m in F$ and
   $xi in N_F (m)$.
 ], [
   Might not be particularly relevant...
@@ -855,7 +856,7 @@ $G : RR^n --> RR^(n times m)$, then the input can be found by solving a quadrati
   renders $C$ forward invariant.
 ], [
   I have no idea how to prove it...
-])
+], label: <prop-CBF-QP>)
 
 #pagebreak()
 
@@ -896,7 +897,7 @@ Given a nonlinear control system as above we write the _equations of motion_ as
 
 $
   dot(p) = Phi(u_p),
-$
+$<eqn-eqns-of-motion>
 
 Where $u_p$ belongs to the fiber $U_p$ over $p in M$. The fiber $U_p$ represents the 
 space of possible inputs at a given point $p$ in the state space. In many cases this will
@@ -978,15 +979,216 @@ Euclidean space.
   a manifold $M$, and let $cal(C) = { p in M | h(p) >= 0}$ as above. Then $cal(C)$ is forward
   invariant if either:
   #set enum(numbering: "i)")
-  + Zero is a regular value of $h$, and $chevron d h_p, X_p chevron.r >= 0$ for all 
-   $p in partial cal(C)$;
+  + Zero is a regular value of $h$, and 
+   $chevron d h_p, X_p chevron.r = d h_p (X_p) >= 0$ for all 
+   $p in partial cal(C)$; 
   + There is a locally Lipschitz $alpha in Kappa_oo$ and an open set $cal(D) supset cal(C)$
-    for which $chevron d h_p, X_p chevron.r >= - alpha(h(p))$ for all $p in cal(D)$.
+    for which $d h_p (X_p) >= - alpha(h(p))$ for all $p in cal(D)$.
 ], [
-  i): Applying @cor-nagumo, we see that if $V$ is an open subset of $RR^n$ and
-  $chevron "thing" chevron.r >= 0$ in $V$, then we can find $epsilon > 0$ for which
-  $phi_t (x) in M inter V$ for all $t in [0, epsilon)$.
+
+  i): To start, apply @cor-nagumo to the closed subset $F = h^(-1) (RR_(>= 0))$, so that $F$
+  is forward-invariant iff. $chevron xi, X_p chevron.r >= 0$ for all $xi$ in the normal cone.
+  The normal cone of $F$ is just $d h_p$ (why??????), so we see that if $V$ is an open 
+  subset of $RR^n$ and
+  $d h_p (X_p) >= 0$
+  in $V$, then we can find $epsilon > 0$ for which
+  $phi_t (x) in M inter V$ for all $t in [0, epsilon)$. One way to see this is as follows:
+  Let $delta > 0$ satisfy $B_delta (x_0) subset V$, then since 
+  $lim_(t -> oo) norm(phi_t (x_0) - x_0) = 0$ (it must, but continuity), we may find some 
+  small $epsilon > 0$ with $norm(phi_t (x_0) - x_0) < epsilon$. Since $B_delta (x_0) subset V$,
+  we get the desired $epsilon$.
+
+  Now we use this to prove the result. Since any integral curve of $X$ starting in and leaving
+  $cal(C)$ must cross $partial cal(C)$, it is sufficient to prove that for any 
+  $p_0 in partial cal(C)$, there is an $epsilon > 0$ for which $phi_t (p_0) in cal(C)$ for all
+  $t in [0, epsilon)$. Fix any $p_0 in partial cal(C)$; then $h(p_0) = 0$. Since zero is a
+  regular value of $h$, there is a chart $(V, phi = (x^i))$ of $M$ for which $phi(p_0) = 0$
+  and $cal(C) inter V = {(x^1, ..., x^n) in V | x^n >= 0}$, in other words a chart
+  where the last coordinate $x^n$ shares the same sign (locally) as $h$.
+
+  To see that this is the case requires a small amount of work. First, we can always pick 
+  a chart $(U, phi)$ with $phi(p_0) = 0$. Fix such a chart, and write 
+  $hat(h) := h compose phi^(-1)$ for the composition $RR^n --> RR$. 
+  Let us note that $d hat(h)_0 != 0$, since $h$ is a submersion, so $d h_p != 0$ and $phi$ is a 
+  diffeomorphism, so it certainly has $d phi != 0$. Thus some partial is nonzero, say
+  $(partial hat(h)) / (partial y^n) |_0 != 0$. Now define 
+  $
+    Psi(y^1, ..., y^n) = (y^1, ..., y^(n - 1), hat(h) (y)).
+  $
+  The Jacobian at $0$ must be a triangular matrix of the form 
+  $
+    J_Psi = mat(
+      1, 0, ..., (partial hat(h)) / (partial y_1)|_0, ;
+      0, 1, ..., (partial hat(h)) / (partial y_2)|_0, ;
+      dots.v, dots.v, dots.down, dots.v ;
+      0, 0, ..., (partial hat(h)) / (partial y_n)|_0;
+    ).
+  $
+  This matrix is triangular, with the last diagonal entry being nonzero. Hence it is 
+  invertible, and by the inverse function theorem from calculus, $Psi$ is a diffeomorphism
+  from a neighbourhood $V in.rev p_0$ of $0$ onto a neighbourhood of $0$. Hence, set 
+  $psi = Psi compose phi$ on $V$. This is a new chart for $M$, and by construction
+  $x^n = hat(h) compose (Psi^n) = h compose (phi^(-1))^n compose phi^n = h$. Hence on $V$,
+  $cal(C) inter V = {h >= 0} = {x^n >= 0}$.
+
+  Hence, let $overline(h) = h compose psi^(-1)$ and 
+  $overline(X) = d psi_p (X_(psi^(-1)(p)))$ be 
+  local representations of $h$ and $X$ (the local representation of $X$ is nothing but the
+  pushforward of the vector field). We compute 
+
+  $
+    d h_p (X_p) &= d(overline(h) compose psi)_p (X_p) \
+      &= d overline(h)_(psi(p)) (d psi_p (X_p)) \
+      &= d overline(h)_x (overline(X)_x) \
+      &= sum_(i = 1)^n (partial overline(h)) / (partial x^i) overline(X)^i (x) \
+      &= overline(X)^n (x).
+  $
+
+  Hence the condition $d h_p (X_p) >= 0$ for all $p in partial cal(C)$ implies that 
+  $
+    overline(X)^n (x) >= 0
+  $
+  which somehow means that we get the desired result from the corollary 
+  (needs some sharpening...)
+
+  $p in psi(partial cal(C)) inter psi(V)$. We conclude that there exists $epsilon > 0$
+  for which $phi_t (p_0) in cal(C)$ for all $t in [0, epsilon)$ by Nagumo. This in turn
+  implies that $cal(C)$ is forward invariant for $X$.
+], label: <thm-forward-invariance>)
+
+Now let $Sigma$ be a nonlinear control system. For any controller $kappa$, the closed-loop
+system $Phi compose kappa$ is a vector field on $M$. Thus, id we can design a controller 
+which satisfies either of the conditions of @thm-forward-invariance, then $cal(C)$ will be
+an invariant set for the closed-loop system. This is the motivation for the following, 
+geometric definition of a CBF.
+
+#definition("Control Barrier Function", [
+  A function $f in C^oo (M)$ defining a safe set $cal(C) = f^(-1) (RR_(>= 0))$ is a 
+  _control barrier function_ (CBF) for a nonlinear system $Sigma$ with input bundle 
+  $pi : U --> M$ and dynamics $Phi : U --> T M$ if there is a locally
+  Lipschitz $alpha in Kappa_oo$ for which 
+
+  $
+    sup_(u_p in U_p) d h_p Phi (u_p) > -alpha(h(p)) quad forall p in cal(C).
+  $
+
+  If the inequality holds on an open set $cal(D) supset cal(C)$, we say that $h$ is a 
+  CBF for $cal(D)$. 
+], label: <def-CBF>)
+
+It is not immediately obvious why this should give a controller satisfying the conditions of
+@thm-forward-invariance, but it is in fact the case:
+
+#proposition([
+  Given a CBF $h$ as in @def-CBF, there exists for all $p in cal(D)$ an input $u_p$ satisfying
+  either condition (i) or (ii) of @thm-forward-invariance.
+], [
+  Guess we need to think...
 ])
+
+== Control-affine systems and safety filters
+
+As in the Euclidean case, general nonlinear systems are usually far too unweildy to work with
+in practice. When we restrict the map $Phi$ to be affine on fibers, we obtain the notion of 
+a control-affine system.
+
+#definition("Control-affine system", [
+  A nonlinear control system $Sigma$ is called _control-affine_ if $pi : U --> M$ is a 
+  vector bundle of rank $m$ and for each $p in M$ the restricted map $Phi_p : U_p --> T_p M$ is 
+  an affine map. That is, $Phi_p$ can be written as $x |-> L(x) + w$, where $L$ is a linear
+  map and $w in T_p M$ a translation vector. If additionally $U$ has a vector bundle metric,
+  and $M$ is a Riemannian manifold, then $Sigma$ is said to be a _metric control system_.
+])
+
+#example("Integrator", [
+  The well-known example of the single integrator arises as a control system $Sigma$ with
+  bundle $pi_(T M) : T M --> M$, and dynamics $id_(T M) : T M --> T M$. A controller
+  is nothing but a vector field on $M$. Also, the equations of motions are naturally written
+  as 
+
+  $
+    dot(x) = Phi(x) = x,
+  $
+  according to @eqn-eqns-of-motion.
+])
+
+For a general affine nonlinear system, the affine structure of $Phi$ implies that there is
+a unique $f in frak(X)(M)$ and a vector bundle map $G : U --> T M$ such that 
+$
+  Phi_p (u_p) = f_p + G_p (u_p).
+$
+Hence we obtain a valid generalization of the control-affine system as we saw it in Euclidean 
+space.
+
+Now let us consider the procedure of creating a safe input from a possible unsafe one, given
+a valid CBF. We recall from @prop-CBF-QP that this was obtained by solving a quadratic
+optimization problem. If we rewrite this in our generalized setting, we obtain the 
+following minimization problem:
+
+$
+  kappa_("QP") (p) = arg min_(u _p in U_p) norm(u_p - kappa (p))^2 \
+  "s.t." d h_p (f_p) + d h_p (G_p u_p) >= -alpha(h(p)).
+$<problem-CBF-QP>
+
+Here $kappa in Gamma(U)$ represents some desired controller. In fact it turns out that a
+global analytic solution exists for this problem, which we will now describe.
+
+#theorem("Global solution of CBF-QP", [
+  Let $Sigma$ be a control system with a desired controller $kappa in Gamma(U)$. If $h$
+  is a CBF for $Sigma$ on $cal(D) supset cal(C)$, and $alpha in Kappa_oo$, then for each
+  $p in cal(D)$, the unique solution to the CBF-QP @problem-CBF-QP is given by:
+
+  OOps: Need to define Riemannian gradient!!
+  Also need to define adjoint!!!
+  $
+    kappa_("QP")(p) = kappa(p) + lambda_"QP" (a(p), b(p)) G_p^* nabla h_p,
+  $
+  where $G_p^*$ is the adjoint of $G_p$, $nabla h$ is the Riemannian gradient of $h$, 
+  and $lambda_"QP", a, b$ are defined by:
+
+  $
+    lambda_"QP" (a, b) = cases(0 & b = 0, max(0, -a/b) quad & b != 0)
+  $
+
+  for $(a, b) in RR^2$, and
+
+  $
+    a(p) &= alpha(h(p)) + 
+      chevron nabla h_p, f_p chevron.r + chevron nabla h_p, G_p kappa(p) chevron.r \
+    b(p) &= norm(G_p^* nabla h_p)^2
+  $
+], [
+  Somewhat involved, figure it out ASAP!
+])
+
+As a corollary, we prove that this solution does in fact render $cal(C)$ forward invariant
+in the closed-loop system.
+
+#proofcorollary([
+  Provided $kappa$ and $alpha$ are locally Lipschitz, $kappa_"QP"$ is locally Lipschitz 
+  on $cal(D)$ and renders $cal(C)$ forward invariant for the closed-loop system
+  $Phi compose kappa_"QP"$ on $cal(D)$.
+], [
+  TODO
+])
+
+Although it is in many cases sufficient to have local Lipschitz continuity, we may sometimes
+require smoothness. Clearly, the function $lambda_"QP"$ is not smooth, and hence the controller
+$kappa_"QP"$ is in general not smooth either. However, it is possible to approximate 
+$lambda_"QP"$ using smooth functions. 
+
+#definition("Half-Sontag function", [
+  The _half-Sontag function_ $lambda_"HS" : RR^2 --> RR$ is defined by
+  $
+    lambda_"HS" (a, b) = cases(0 & b = 0,
+      (-a + sqrt(a^2 + b^2)) / (2b) quad & b != 0
+    )
+  $
+])
+
+Although it is non-obvious, this function is in fact analytic on the set 
+$cal(P) = {(a, b) in RR^2 | a > 0 or b > 0}$ (reference!). In particular, it is smooth
+on this subset.
 
 = Results <sec-results>
 
