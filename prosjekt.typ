@@ -878,7 +878,7 @@ setting.
   the map $Phi$ is called the _dynamics_ of the control system.
 
   A _controller_ for $Sigma$ is a section $kappa in Gamma (U)$ of $pi : U --> M$.
-])
+], label:<def-nonlinear-control-system>)
 
 #remark([
   For readers familiar with the notion of a _commutative diagram_, the condition 
@@ -1158,19 +1158,133 @@ global analytic solution exists for this problem, which we will now describe.
     b(p) &= norm(G_p^* nabla h_p)^2
   $
 ], [
-  Somewhat involved, figure it out ASAP!
+  We start by noting that the constraint in @problem-CBF-QP can be written in terms of the 
+  Riemannian gradient as 
+  $
+    chevron nabla h_p, f_p chevron.r_M + chevron nabla h_p, G_p u_p chevron.r_M 
+    >= -alpha(h(p)).
+  $<eqn-constraint-riem-gradient>
+  With this formulation in mind, we split into three cases:
+
+  (i): $b(p) = 0$. Here $G_p^* nabla h_p = 0$, and the CBF condition 
+
+  $
+    sup_(u_p in U_p) d h_p Phi(u_p) > -alpha(h(p)) quad forall p in cal(C)
+  $
+
+  from @def-CBF reduces to $d h_p f_p > -alpha(h(p))$. This implies that the constraint 
+  @eqn-constraint-riem-gradient is satisfied for all $u_p in U_p$. Hence, the optimal solution
+  is $hat(u)_p = kappa(p)$, matching the proposed formula for $kappa_"QP"$.
+  
+  (ii): $b(p) != 0$ and $a(p) >= 0$. The latter condition implies (by just looking at the 
+  formula for $a(p)$) that $kappa$ itself satisfies the constraint. Again, the optimal 
+  solution is $hat(u)_p = kappa(p)$, which matches the proposed formula since 
+  $lambda_"QP"$ evaluates to zero.
+
+  (iii): $b(p) != 0$ and $a(p) < 0$. This is the only case that requires some work. We begin
+  by establishing a lower bound on the constraint over the feasible set. We see that 
+  $u_p in U_p$ is feasible iff.
+
+  $
+    chevron nabla h_p, f_p chevron.r_M + chevron nabla h_p, G_p u_p chevron.r_M 
+    >= -alpha(h(p)).
+  $
+
+  By adding and subtracting $nabla h_p, G_p kappa(p)$, we can rewrite this as
+  $
+    chevron nabla h_p, G_p (u_p - kappa(p)) chevron.r_M >= -a(p) \
+    <==> chevron nabla G_p^* nabla h_p, u_p - kappa(p) chevron.r_U >= -a(p).
+  $
+  Since $-a(p) > 0$, we can square both sides to get 
+  $
+    chevron nabla G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 >= a(p)^2.
+  $
+  By the Cauchy-Schwarz-Bunyakovski inequality, we have 
+  $
+    a(p)^2 <= chevron nabla G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 
+    <= norm(G_p^* nabla h_p)_U^2 norm(u_p - kappa(p))_U^2,
+  $
+  so dividing through by $norm(G_p^* nabla h_p)_U^2$ gives the bound
+  $
+    norm(u_p - kappa(p))_U^2 >= a(p)^2 / norm(G_p^* nabla h_p)_U^2,
+  $
+  which we can see is a lower bound on the objective function. This lower bound is 
+  clearly constant in $u_p$, and valid over the whole feasible set at $p$. If we substitute
+  the proposed solution (which in this case becomes) 
+  $hat(u)_p = kappa(p) - a(p)/b(p)G_p^* nabla h_p$, we see that $hat(u)_p$ is both feasible
+  and attains the lower bound, so it must be an optimal solution. Indeed, we can verify this 
+  explicitly. Note that in this case, $b(p) = norm(G_p^* nabla h_p)_U^2$. 
+  The solution is feasible, since
+  $
+    &chevron G_p^* nabla h_p, hat(u)_p - kappa(p) chevron.r_U \
+    = &chevron G_p^* nabla h_p, -a(p)/b(p)G_p^* nabla h_p chevron.r_U \
+    = &-a(p)/b(p)norm(G_p^* nabla h_p)_U^2 \
+    = &-a(p). 
+  $
+  Moreover, this solution achieves the lower bound:
+  $
+    &norm(hat(u)_p - kappa(p))_U^2 \
+    = &norm(-a(p)/b(p) G_p^* nabla h_p)_U^2 \
+    = &a(p)^2 norm(G_p^* nabla h_p)_U^2 / b(p)^2 \
+    = &a(p)^2 1 / norm(G_p^* nabla h_p)_U^2.
+  $
+  Finally, uniqueness of the solution follows from the strict convexity of the cost function
+  and the convexity of the constraint. 
 ])
 
-As a corollary, we prove that this solution does in fact render $cal(C)$ forward invariant
-in the closed-loop system.
+A priori it is not obvious at all that our solution is Lipschitz continuous (as long as 
+$kappa$ is), and we also cannot immediately say that $cal(C)$ is forward invariant
+when we close the loop. The next corollary proves this.
 
 #proofcorollary([
   Provided $kappa$ and $alpha$ are locally Lipschitz, $kappa_"QP"$ is locally Lipschitz 
   on $cal(D)$ and renders $cal(C)$ forward invariant for the closed-loop system
   $Phi compose kappa_"QP"$ on $cal(D)$.
 ], [
-  TODO
-])
+  We first note that $lambda_"QP"$ is locally Lipschitz on the set 
+  $
+    P = { (a, b) in RR^2 | b > 0 "or" a > 0, b >= 0 }.
+  $
+  Indeed, on the set $a > 0, b >= 0$, $-a / b <= 0$ so $lambda_"QP" = 0$. This is trivially
+  Locally Lipschitz. On the set ${ b > 0 }$, we write $lambda(a, b) = max(0, g)$ with
+  $g(a, b) = -a / b$. Then we can compute that 
+  $
+    nabla g = (- 1 / b, a / b^2).
+  $
+  Now define an open set $K_(epsilon, M) = {b > epsilon, abs(a) < m}$. This is convex, and the
+  collection of all these covers ${ b > 0 }$. Moreover, on $K_(epsilon, M)$ we can 
+  bound the gradient of $g$ by
+  $
+    norm(nabla g) = sqrt(1 / b^2 + a^2 / b^4) < sqrt(epsilon^(-2) + M^2 epsilon^(-4)) = L.
+  $ 
+  Now since $K_(epsilon, M)$ is convex, we may apply the mean value theorem to obtain
+  $
+    abs(g(x) - g(y)) <= abs(nabla g((1 - c) x + c y)) norm(x - y) <= L norm(x - y),
+  $
+  for some $c in RR$. This shows that $g$ is locally Lipschitz, and since $max$ is known
+  to be locally Lipschitz, we conclude that $lambda_"QP"$ is locally Lipschitz on the 
+  desired subset of $RR^2$.
+  Now note that since $h$ is a CBF on $cal(D)$, $b(p) = 0$ implies $G_p = 0$, which
+  then implies by the CBF
+  inequality in @def-CBF, $chevron nabla h_p, f_p chevron.r > - alpha(h(p))$, so
+  $a(p) > 0$. On the other hand, if $a(p) <= 0$, we get $b(p) > 0$. Indeed, if $b(p) = 0$,
+  then
+  $
+    alpha(h(p)) + chevron nabla h_p, f_p chevron.r_M <= 0,
+  $
+  but also
+  $
+    chevron nabla h_p, f_p chevron.r_M > -alpha(h(p)),
+  $
+  which is clearly a contradiction. Hence $b(p) > 0$. This shows that $(a(p), b(p)) in P$ for
+  all $p in cal(D)$. Now $a$ and $b$ are locally Lipschitz since they only consist of 
+  standard operations, the composition $lambda_"QP"(a(p), b(p))$ is also locally Lipschitz.
+  Moreover, combining these into $kappa_"QP"$ also involves nothing but standard vector
+  bundle operations, hence this is locally Lipschitz. This means that $Phi compose kappa_"QP"$
+  is a locally Lipschitz vector field on $cal(D)$. The constrain in the CBF-QP ensures that
+  the conditions of (ii) in @thm-forward-invariance are met, and hence $cal(C)$ is forward
+  invariant.
+], label: <cor-nonsmooth-solution>)
 
 Although it is in many cases sufficient to have local Lipschitz continuity, we may sometimes
 require smoothness. Clearly, the function $lambda_"QP"$ is not smooth, and hence the controller
@@ -1189,6 +1303,66 @@ $lambda_"QP"$ using smooth functions.
 Although it is non-obvious, this function is in fact analytic on the set 
 $cal(P) = {(a, b) in RR^2 | a > 0 or b > 0}$ (reference!). In particular, it is smooth
 on this subset.
+
+The next corollary says that the Half-Sontag function can guarantee safety as in 
+@cor-nonsmooth-solution, but with the addition of also preserving the smoothness of some
+desired controller $kappa$.
+
+#proofcorollary([
+  Let $Sigma$ be a control-affine system and $h$ a CBF for $Sigma$ on an open neighbourhood
+  $cal(D) supset cal(C)$ with a smooth $alpha in cal(K)_oo$. For any smooth 
+  $kappa in Gamma(U)$, the map $kappa_"HS" : cal(D) --> U$, given by 
+  $
+    kappa_"HS" (p) = kappa(p) + lambda_"HS" (a(p), b(p)) G_p^* nabla h_p,
+  $
+  is smooth and satisfies $d h_p Phi(kappa_"HS" (p)) >= -alpha(h(p))$ for all $p in cal(D)$.
+  Further, there is a globally-defined smooth controller $tilde(kappa)_"HS" in Gamma(U)$ for
+  which $tilde(kappa)_"HS" (p) = kappa_"HS" (p)$ on a neighbourhood of $cal(C)$ contained in
+  $cal(D)$.
+], [
+  This proof is found in the references of @bundles.
+])
+
+== CBFs for Geometric Mechanical Systems
+
+In this section, we aim to develop a method for synthesizing control barrier functions based
+only on the configuration constraints. This will be done in the setting of Simple Mechanical
+Control Systems (SMCSs) (which, in spite of the name, are not simple at all...).
+
+We will start by introducing the framework of SMCSs. This framework generalizes the familiar
+Euler-Lagrange equations in $RR^n$ to the Riemannian setting.
+
+#definition("Simple Mechanical Control System", [
+  A _simple mechanical control system_ (SMCS) is a tuple $Sigma = (Q, g, V, cal(F))$ 
+  consisting of the following data: An $n$-dimensional manifold $Q$ (called the 
+  _configuration manifold_), a Riemannian metric $g$ (the _kinetic energy metric_), 
+  a function $V in C^oo(Q)$ (the _potential function_), and a rank $m$ codistribution
+  $cal(F)$ (the _input codistribution_).
+])
+
+This definition is a special case of the nonlinear system from @def-nonlinear-control-system,
+where the bundle $pi : U --> M$ is just $T Q --> Q$. (Actually, this needs some closer
+inspection. How are these connected?)
+
+#definition("Control Force", [
+  A _control force_ for an SMCS $Sigma$ is a map $F : T Q --> cal(F)$ for which 
+  $pi_(T^*Q) compose F = pi_(T Q)$.
+])
+
+[Levi-Civita connection...]
+
+#definition("(Un)actuated distribution", [
+  Let $Sigma$ be an SMCS. The _unactuated distribution_ $U Q$ of $Sigma$ is the coannihilator
+  of the input distribution. Explicitly, 
+  $
+    U_q Q = {v_q in T_q Q | chevron F_q ; v_q chevron.r = 0 quad forall F_q in cal(F)_q}.
+  $
+  The _actuated distribution_ $A Q$ is its $g$-orthogonal complement, so 
+  $A_q Q = U_q Q^perp$.
+])
+
+By construction, at each configuration $q in Q$, the tangent space $T_q Q$ splits as the direct
+
 
 = Results <sec-results>
 
