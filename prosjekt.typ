@@ -1,8 +1,7 @@
 #import "conf.typ" as conf: statement, definition, remark, example, proposition, note, setup, theorem, namedproposition, problem, lemma, corollary, proofcorollary
-#import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
+// #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #set document(
-  title: [Control barrier functions on manifolds and SOS-based methods for 
-          synthesizing them]
+  title: [Geometric mechanics and control barrier functions]
 )
 
 #show: setup
@@ -37,6 +36,7 @@
 ]
 
 #pagebreak()
+#counter(page).update(1)
 #set page(numbering: "1 of 1")
 
 #page(margin: (
@@ -316,6 +316,14 @@ notion:
 ])
 
 We notice that a submersion is simply a smooth map where every point is a regular point.
+There is also a name for points where the differential is not full rank.
+
+#definition("Critical point", [
+  Let $F : M --> N$ be a smooth map of manifolds, then a point $p in M$ is called a 
+  _critical point_ if $d F_p : T_p M --> T_F(p) N$ is _not_ surjective, i.e. is not full 
+  rank. In particular, if $F : M --> RR$, a critical point is just a point where the 
+  differential becomes the zero map.
+])
 
 #definition("codimension", [
   If $F : S --> M$ as an embedding of smooth manifolds, then the _codimension_ of $S$ in $M$
@@ -355,6 +363,12 @@ $f dot X (p) = f(p) X(p)$, where $X(p)$ is a derivation $D : C^oo (M) --> RR$, s
 multiplication makes sense (the collection of derivations is an $RR$-vector space). If we
 denote the set of vector fields on a manifold $M$ by $frak(X)(M)$, this means that we get
 a so-called module over the ring $C^oo (M)$.
+
+Vector fields also have an interpretation as derivations of smooth functions into $RR$. Given
+a vector field $X in frak(X)(M)$ and a smooth function $f : M --> RR$, define a 
+new smooth function $X(f) : M --> RR$ as follows. For $p in M$, let $gamma : I --> M$ be a 
+curve with $gamma(0) = p$ and $gamma'(0) = d gamma_p (d / (d t) |_(t=0)) = v_0 in T_p M$.
+Then take $X(f)$ at $p$ to be $v_0$. This will become useful later.
 
 In order to solve @eqn on a manifold we need to somewhat adjust our idea of what a solution is.
 We think of (local) solutions by their trajectories, which is a concept that immediately extends
@@ -471,6 +485,82 @@ invariant. It has a useful corollary in Euclidean space, which we will use later
 
 Note that here the inner product notation is literally just the inner product in Euclidean 
 space.
+
+=== Lie groups and Lie algebras
+
+Unfortunately we cannot get away with skipping this I don't think...
+
+Lie groups arise as examples of manifolds that are particularly easy to work with, and 
+naturally occur when one is doing mechanics. The reason is that the _pose_ of a system
+is described as a vector (the position), and an orthogonal matrix (the orientation). This
+can certainly be viewed as an element in Euclidean space, but it is much more natural to view 
+it as a _Lie group_: A group that is also a manifold. We will now make this more precise.
+
+We'll recall that a group is a set with a binary operation that is unital, associative and
+invertible.
+
+#definition("Topological group, Lie group", [
+  A group $G$ with a topology such that multiplication map 
+  $(dash) dot (dash) : G times G --> G$ and inversion map $(dash)^(-1) : G --> G$ are 
+  continuous is called a _topological group_. If, moreover, $G$ has a smooth structure
+  with the same maps being smooth instead of continuous, $G$ is called a _Lie group_.
+])
+
+A _homomorphism_ of Lie groups is nothing but a group homomorphism that is also smooth. It is
+called an _isomorphism_ if it is an isomorphism as groups. A subgroup $H subset G$ is called
+a _Lie subgroup_ if the inclusion $iota : H arrow.hook G$ is an immersion. If $iota$ is also an
+embedding, then we call $H$ a _regular Lie subgroup_. Most Lie subgroups we encounter will be
+regular.
+
+#example("Well-known Lie groups", [
+  Some well-known examples of Lie groups include:
+  - The general linear group $"GL"(RR, n)$,
+  - The orthogonal and special orthogonal groups $O(n)$ and $"SO"(n)$,
+  - The Euclidean and special Euclidean groups $E(n)$ and $"SE"(n)$,
+  - The real numbers $RR$ under addition.
+])
+
+The most important class of examples for us are the subgroups of $"GL"(RR, n)$. We refer 
+to these as the _matrix Lie groups_.
+
+#definition("One-parameter subgroup", [
+  A _one-parameter subgroup_ of a Lie group $G$ is a subgroup that is the image of a 
+  Lie group homomorphism $rho : RR --> G$.
+])
+
+The subgroup $frak("so")(n) subset "SO"(n)$ of skew-symmetric matrices plays
+an important role for $"SO"(n)$: Any matrix $A in "SO"(n)$ can be written as $exp(R) = A$
+for a skew-symmetric matrix $R in frak("so"(n))$, where $exp$ denotes the usual matrix
+exponential defined by a power series. This has a specific case of the _Lie algebra_ 
+associated to a Lie group.
+
+#definition("Lie algebra", [
+  A _Lie algebra_ $V$ is an $RR$-vector space together with a bilinear map 
+  $[dot, dot] : V times V --> V$ called the _bracket_ satisfying
+  - (anti-commutativity) $[xi, eta] = -[eta, xi]$,
+  - (Jacobi identity) $[xi, [eta, zeta]] + [eta, [zeta, xi]] + [zeta, [xi, eta]] = 0$.
+])
+
+We claimed that $frak("so")(n)$ was a Lie algebra. What is the bracket? It is the 
+_matrix commutator_ $[A, B] = A B - B A$. We will also mention another example, that
+will become useful later:
+
+#example("Lie algebra of vector fields", [
+  The vector space $frak(X)(M)$ of vector spaces on a smooth manifold $M$ forms a Lie algebra
+  via the vector space bracket
+
+  $
+    [X, Y] (f) = X(Y(f)) - Y(X(f)),
+  $
+  where $X, Y in frak(X)(M), f in C^oo (M)$. Here we are viewing our vector fields as 
+  derivations: in other words, $X(f)$ is a function $M --> RR$ whose value at a point
+  $p$ is the directional derivative of $f$ at $p$.
+])
+
+A _morphism of Lie algebras_ is a linear map $rho : V --> U$ that preserves the bracket, i.e.
+$rho([xi, eta]_V) = [rho(xi), rho(eta)]_U$.
+
+Go on to define Lie algebra associated to a Lie group, etc. etc.
 
 === Fibered manifolds and bundles
 
@@ -656,138 +746,187 @@ connection.
   @leeriem, proposition 4.12.
 ])
 
-== Semialgebraic optimization theory
+While it is useful to have a connection on the tangent bundle, it is unfortunately not 
+unique. However, it turns out that the presence of a Riemannian metric ensures that
+we can find a unique connection which is _symmetric_ and _metric_. We now define
+what these terms mean.
 
-For our optimization theory perspective, we need to introduce some notions from real algebraic
-geometry.
-
-#definition("semialgebraic set", [
-  A _simple semialgebraic set_ is a subset $C subset RR^n$ of the form
+#definition("Metric connection", [
+  Let (M, g) be a Riemannian manifold. A connection $nabla$ on $T M$ is said to be _metric_
+  (or _compatible with $g$_) if it satisfies the following identity for any vector fields 
+  $X, Y, Z in frak(X)(M)$:
   $
-    C = {x in RR^n | f_1 (x) >= 0, ..., f_n (x) >= 0},
-  $
-  where $f_i in RR[x_1, ..., x_n]$ are polynomials.
-
-  A _semialgebraic set_ is defined to be a finite union of simple semialgebraic sets.
-])
-
-It is fairly easy to see that we can equivalently define semialgebraic sets to be of the form
-$
-  C = inter.big_(i = 1)^s inter.big_(j = 1)^r_i {x in RR^n | b_(i j) (x) *_(i j) 0},
-$
-where $*_(i j)$ means either $=$ or $<$.
-
-EXAMPLE ANNULUS
-
-We often care about sum of squares polynomials for some reason. Here they are:
-
-#definition("Sum of squares", [
-  A polynomial $f in RR[x_1, ..., x_n]$ is called a _sum of squares_ if it can be written as
-  $
-    f = sum_(i = 0)^N g_i^2.
-  $
-  We usually write this as $f in "SOS"$.
-])
-
-#problem("SOS feasibility problem", [
-  Suppose we have polynomials for all $i = 1, ... N, j = 1, ... M$ polynomials 
-  $eta_(i j) in RR[x_1, ..., x_n]$, and $phi_i in RR[x_1, ..., x_n]$. The 
-  _SOS feasibility problem_ consists of finding polynomials $alpha_j$ such that
-
-  $
-    (sum_(j = 1)^M alpha_j eta_(i j) + phi_i) in "SOS"
-  $
-
-  for all $i$.
-], label: <SOS-feasibility>)
-
-#definition("Power monoid", [
-  If $H subset RR[x_1, ..., x_n]$ is some set of polynomials, we define the _power monoid_ 
-  generated by $H$ to be
-  $
-    M[H] = {product_(i = 1)^s h_i^r_i | h_i in H},
-  $
-  where the $r_i$ are positive integers.
-])
-
-#definition("Cone", [
-  The _cone_ $Gamma[q_1, ..., q_k]$ associated with polynomials $q_1, ..., q_k$ is equal to 
-  the set of polynomials $f$ with 
-
-  $
-    f = p_0 + sum_(i = 1)^N p_i beta_i,
-  $
-
-  where $p_0, ..., p_N in "SOS"$, and $beta_1, ..., beta_N in M[q_1, ..., q_k]$ are products of 
-  powers of the $q_i$'s.
-])
-
-#definition("Ideal generated by polynomials", [
-  The _ideal generated by the polynomials_ $f_1, ..., f_N in RR[x_1, ..., x_n]$ is denoted
-  $I[f_1, ..., f_n]$ and is defined by 
-
-  $
-    I[f_1, ..., f_n] := { sum_(i = 1)^N g_i f_i | g_i in RR[x_1, ..., x_n] }.
+    nabla_X g(Y, Z) = g(nabla_X Y, Z) + g(Y, nabla_X Z).
   $
 ])
 
-Readers familiar with basic abstract algebra will recognize this as nothing but a special case 
-of the ideal of a ring generated by a family of elements.
-
-Now an important theorem that lies at the heart of (semi)-algebraic geometry, the
-_Positivstellensatz_. This theorem gives equivalent conditions for the existence of solutions
-to a set of polynomials equalities and inequalities.
-
-#theorem("Positivstellensatz", [
-  Consider collections of polynomials $f_1, ..., f_r$, $g_1, ..., g_m$, $h_1, ..., h_k$. Then
-  the set 
-
+#definition("Symmetric connection", [
+  Let (M, g) be a Riemannian manifold. A connection $nabla$ on $T M$ is said to be _symmetric_
+  if for any $X, Y in frak(X)(M)$,
   $
-    {x in RR^n | forall j, k, l, space f_j (x) >= 0, g_k(x) = 0, h_l (x) != 0}
+    nabla_X Y - nabla_Y X = [X, Y].
   $
+])
 
-  is empty iff. there are polynomials $f in Gamma[f_1, ..., f_r]$, $g in I[g_1, ..., g_m]$, 
-  $h in M[h_1, .., h_s]$, satisfying
+These conditions are actually sufficient to produce a unique connection on $(M, g)$.
 
-  $
-    f + g + h^2 = 0.
-  $
+#theorem("Fundamental theorem of Riemannian Geometry", [
+  Let $(M, g)$ be a Riemannian manifold. Then there is a unique connection $nabla$ on $T M$
+  that is symmetric and compatible with $g$. This is called the _Levi-Civita connection_ of 
+  $g$.
 ], [
-  As of right now we refer to @real_alg_geo...
+  Hmm.
+], label: <thm-Levi-civita>)
+
+Here is another definition that I needed to include somewhere: On a Riemannian manifold there
+is a canonical way to take _gradients_:
+
+#definition("Riemannian gradient", [
+  Let $(M, g)$ be a Riemannian manifold, and let $h : M --> RR$. The _Riemannian gradient_ of
+  $h$ is defined to be the unique vector field $"grad" h in frak(X)(M)$ such that
+  $
+    g("grad" h (q), v) = d h_q (v)
+  $
+  for all $v in T_p Q$.
 ])
 
-Since we want $f in Gamma[f_1, ..., f_r]$, $g in I[g_1, ..., g_m]$, $h in M[h_1, .., h_s]$,
-we may rewrite these polynomials. First write $f = p_0 + sum_(i = 1)^N p_i beta_i$ with 
-$p_i in "SOS"$, and $beta_i in M[f_1, ..., f_r]$. Noting that an SOS polynomial times 
-a square is still an SOS polynomial, we may absorb any powers of $f_j$ in the $b_i$ that are
-$>= 2$,
-hence justifying the statement $f = sum_(S subset {1, ..., r}) alpha_S product_(i in S) f_i$
-with $alpha_S in "SOS"$. Write $g = sum_(i = 1)^m eta_i g_i$, and 
-$h = product_(l = 1)^k h_k^(a_k)$. Splitting off the $alpha_(emptyset)$ term and rearranging,
-we then get the following expression. We have also replaced the $eta_i$ by $-eta_i$.
+#remark([
+  The existence and uniqueness of the Riemannian gradient follows from the Riesz Representation
+  theorem. It is a very nice theorem.
+])
 
-#problem("PSatz-SOS", [
-  Solutions to the above equation are found by solving the following optimization problem in the 
-  variables $alpha_S$ and $eta_i$:
-
-  $
-    (sum_(i = 1)^m eta_i g_i - sum_(S subset {1, ..., r}) alpha_S product_(i in S) f_i - 
-    product_(l = 1)^k h_k^(2 a_k)) in "SOS"
-  $
-], label: <Psatz-SOS>)
-
-Note that this is an instance of @SOS-feasibility, the SOS feasibility problem.
-
-Finally we also state Farkas' lemma. Note the vector notation $x >= 0$; it means that the 
-components of the vector are all $>= 0$.
-
-#lemma([
-  Let $A in RR^(m times n)$ and $b in RR^m$. Then exactly one of the following is true:
-  #set enum(numbering: "i).") 
-  + There exists $x in RR^n$ with $A x <= b$.
-  + There exists $y in RR^m$ with $A^T y = 0$, $b^T y < 0$, and $y >= 0$.
-  #set enum(numbering: "1).") 
-], [])
+//== Semialgebraic optimization theory
+//
+//For our optimization theory perspective, we need to introduce some notions from real algebraic
+//geometry.
+//
+//#definition("semialgebraic set", [
+//  A _simple semialgebraic set_ is a subset $C subset RR^n$ of the form
+//  $
+//    C = {x in RR^n | f_1 (x) >= 0, ..., f_n (x) >= 0},
+//  $
+//  where $f_i in RR[x_1, ..., x_n]$ are polynomials.
+//
+//  A _semialgebraic set_ is defined to be a finite union of simple semialgebraic sets.
+//])
+//
+//It is fairly easy to see that we can equivalently define semialgebraic sets to be of the form
+//$
+//  C = inter.big_(i = 1)^s inter.big_(j = 1)^r_i {x in RR^n | b_(i j) (x) *_(i j) 0},
+//$
+//where $*_(i j)$ means either $=$ or $<$.
+//
+//EXAMPLE ANNULUS
+//
+//We often care about sum of squares polynomials for some reason. Here they are:
+//
+//#definition("Sum of squares", [
+//  A polynomial $f in RR[x_1, ..., x_n]$ is called a _sum of squares_ if it can be written as
+//  $
+//    f = sum_(i = 0)^N g_i^2.
+//  $
+//  We usually write this as $f in "SOS"$.
+//])
+//
+//#problem("SOS feasibility problem", [
+//  Suppose we have polynomials for all $i = 1, ... N, j = 1, ... M$ polynomials 
+//  $eta_(i j) in RR[x_1, ..., x_n]$, and $phi_i in RR[x_1, ..., x_n]$. The 
+//  _SOS feasibility problem_ consists of finding polynomials $alpha_j$ such that
+//
+//  $
+//    (sum_(j = 1)^M alpha_j eta_(i j) + phi_i) in "SOS"
+//  $
+//
+//  for all $i$.
+//], label: <SOS-feasibility>)
+//
+//#definition("Power monoid", [
+//  If $H subset RR[x_1, ..., x_n]$ is some set of polynomials, we define the _power monoid_ 
+//  generated by $H$ to be
+//  $
+//    M[H] = {product_(i = 1)^s h_i^r_i | h_i in H},
+//  $
+//  where the $r_i$ are positive integers.
+//])
+//
+//#definition("Cone", [
+//  The _cone_ $Gamma[q_1, ..., q_k]$ associated with polynomials $q_1, ..., q_k$ is equal to 
+//  the set of polynomials $f$ with 
+//
+//  $
+//    f = p_0 + sum_(i = 1)^N p_i beta_i,
+//  $
+//
+//  where $p_0, ..., p_N in "SOS"$, and $beta_1, ..., beta_N in M[q_1, ..., q_k]$ are products of 
+//  powers of the $q_i$'s.
+//])
+//
+//#definition("Ideal generated by polynomials", [
+//  The _ideal generated by the polynomials_ $f_1, ..., f_N in RR[x_1, ..., x_n]$ is denoted
+//  $I[f_1, ..., f_n]$ and is defined by 
+//
+//  $
+//    I[f_1, ..., f_n] := { sum_(i = 1)^N g_i f_i | g_i in RR[x_1, ..., x_n] }.
+//  $
+//])
+//
+//Readers familiar with basic abstract algebra will recognize this as nothing but a special case 
+//of the ideal of a ring generated by a family of elements.
+//
+//Now an important theorem that lies at the heart of (semi)-algebraic geometry, the
+//_Positivstellensatz_. This theorem gives equivalent conditions for the existence of solutions
+//to a set of polynomials equalities and inequalities.
+//
+//#theorem("Positivstellensatz", [
+//  Consider collections of polynomials $f_1, ..., f_r$, $g_1, ..., g_m$, $h_1, ..., h_k$. Then
+//  the set 
+//
+//  $
+//    {x in RR^n | forall j, k, l, space f_j (x) >= 0, g_k(x) = 0, h_l (x) != 0}
+//  $
+//
+//  is empty iff. there are polynomials $f in Gamma[f_1, ..., f_r]$, $g in I[g_1, ..., g_m]$, 
+//  $h in M[h_1, .., h_s]$, satisfying
+//
+//  $
+//    f + g + h^2 = 0.
+//  $
+//], [
+//  As of right now we refer to @real_alg_geo...
+//])
+//
+//Since we want $f in Gamma[f_1, ..., f_r]$, $g in I[g_1, ..., g_m]$, $h in M[h_1, .., h_s]$,
+//we may rewrite these polynomials. First write $f = p_0 + sum_(i = 1)^N p_i beta_i$ with 
+//$p_i in "SOS"$, and $beta_i in M[f_1, ..., f_r]$. Noting that an SOS polynomial times 
+//a square is still an SOS polynomial, we may absorb any powers of $f_j$ in the $b_i$ that are
+//$>= 2$,
+//hence justifying the statement $f = sum_(S subset {1, ..., r}) alpha_S product_(i in S) f_i$
+//with $alpha_S in "SOS"$. Write $g = sum_(i = 1)^m eta_i g_i$, and 
+//$h = product_(l = 1)^k h_k^(a_k)$. Splitting off the $alpha_(emptyset)$ term and rearranging,
+//we then get the following expression. We have also replaced the $eta_i$ by $-eta_i$.
+//
+//#problem("PSatz-SOS", [
+//  Solutions to the above equation are found by solving the following optimization problem in the 
+//  variables $alpha_S$ and $eta_i$:
+//
+//  $
+//    (sum_(i = 1)^m eta_i g_i - sum_(S subset {1, ..., r}) alpha_S product_(i in S) f_i - 
+//    product_(l = 1)^k h_k^(2 a_k)) in "SOS"
+//  $
+//], label: <Psatz-SOS>)
+//
+//Note that this is an instance of @SOS-feasibility, the SOS feasibility problem.
+//
+//Finally we also state Farkas' lemma. Note the vector notation $x >= 0$; it means that the 
+//components of the vector are all $>= 0$.
+//
+//#lemma([
+//  Let $A in RR^(m times n)$ and $b in RR^m$. Then exactly one of the following is true:
+//  #set enum(numbering: "i).") 
+//  + There exists $x in RR^n$ with $A x <= b$.
+//  + There exists $y in RR^m$ with $A^T y = 0$, $b^T y < 0$, and $y >= 0$.
+//  #set enum(numbering: "1).") 
+//], [])
 
 == Control Barrier Functions in the classical setting
 
@@ -858,6 +997,270 @@ $G : RR^n --> RR^(n times m)$, then the input can be found by solving a quadrati
   I have no idea how to prove it...
 ], label: <prop-CBF-QP>)
 
+== Geometric mechanics
+
+This section will introduce various notions from geometric mechanics that we will
+be using later. This section is based on @geometric_control_mechanical_systems.
+
+We will start by discussing rigid bodies, which will be the building blocks for more
+complex mechanical systems. We will then introduce the kinetic energy metric and the 
+Euler-Lagrange equations, as well as some examples along the way. We will always be working
+in three dimensions here: Two dimensional systems just occur as a special case where
+nothing happens in the third axis. Higher-dimensional systems are irrelevant for practical
+purposes.
+
+=== Rigidbody mechanics
+
+#definition("Reference frame", [
+  A _reference frame_ is an element F = $(Sigma, O) in "SO"(3) times RR^3$. 
+])
+
+We will sometimes  
+denote the columns of $Sigma$ by $s_1, s_2, s_3$, which is obviously an orthogonal basis 
+for $RR^3$
+
+The $3 times 3$-matrix $Sigma$ represents the orientation of the reference frame, and the 
+vector $O$ represents the position of the origin. We will usually be working with a fixed
+_spatial reference frame_, consistently denoted $F_s = (R_s, O_s)$. If some other 
+reference frame $F_b = (R_b, O_b)$ is involved we will denote the
+position of the body in the spatial reference frame by $r(t) = O_b - O_s$.
+
+#definition("Configuration manifold", [
+  Given a finite set ${F_i}, i = 1, ..., N$ of reference frames, a 
+  _configuration manifold_ is an immersed submanifold of the _free configuration manifold_, 
+  denoted by $Q_"free"$  and defined as
+  $
+    Q_"free" = ("SO"(3) times RR^3 times ... times "SO"(3) times RR^3),
+  $
+  i.e. the product of $N$ copies of $"SO"(3) times RR^3$. 
+])
+
+The configuration manifold represents the states (positions and orientations) of the 
+$N$ rigidbodies making up a mechanical system. In a totally unconstrained system, it will
+just equal $Q_"free"$.
+
+#note([
+  Very often the submanifold $Q subset Q_"free"$ will be an embedded submanifold.
+])
+
+#definition("Forward kinematic map", [
+  Let ${F_i}$ be a finite set of reference frames. The map $pi_i : Q --> "SO"(3) times RR^3$
+  that sends a point $x = (q_1, ..., q_n) in Q$ to the element 
+  $(R_i, r_i = O_i - O_s) in "SO"(3) times RR^3$ is called the _forward kinematic map_.
+])
+
+This is false!
+
+The configuration manifold also comes with "projections" onto the free parts. Specifically,
+if ${F_i}$ is a finite set of reference frames, with a configuration manifold $Q$, then the
+projection 
+$
+  times.big_(i = 1)^n "SO"(3) times RR^3 --> "SO"(3) times RR^3
+$
+onto the $i$-th factor induces a map $pi_i : Q --> "SO"(r) times RR^3$ by restriction. In 
+other words, for a point $x = (q_1, ..., q_i) in Q$ in the configuration manifold, 
+$pi_i (x) = q_i$ is just the orientation and position of the $i$-th reference frame.
+
+#example("Configuration manifold for a satellite", [
+  Consider a physical system meant to represent a satellite in space, moving freely in all 
+  directions. This system's configuration manifold can be described in a very simple
+  way: we only have a single body, hence a single reference frame $F_b = (Sigma_b, O_b)$. 
+  Since it moves freely, we can take the configuration manifold to be 
+  $Q = Q_"free" = "SO"(3) times RR^3$. \
+  If we are instead only interested in working with the orientation of the satellite, we
+  may take the configuration manifold to be 
+  $Q = "SO"(3) subset Q_"free"$.
+])
+
+We can also form a slightly more interesting example. Compared to the classical theory of
+mechanics, the geometric perspective describes the system in quite an elegant way.
+
+#example("n-link manipulator", [
+  Consider an $n$-link manipulator in two dimensions, with the base of link $1$ being fixed 
+  at the spatial origin $O_s$. The links are pairwise pinned together. We must then have $n$ 
+  reference frames 
+  $F_i = (Sigma_i, O_i)$, where $O_i$ represents the center of mass of the $i$-th part,
+  and $Sigma_i$ the orientation. Denote the basis for $F_s$ by $s_1, s_2, s_3$, and 
+  the basis for the $i$-th part by $s_(i,1), s_(j, 2), s_(i, 3)$.
+  We now investigate the configuration manifold of this
+  system. 
+
+  The orientation of body $1$, $Sigma_1$ is a matrix of the form 
+  $
+    Sigma_1 = mat(cos theta, -sin theta, 0 ; sin theta, cos theta, 0; 0, 0, 1).
+  $
+  Hence $Sigma_1$ can be viewed as an element of $"SO"(2)$. The same argument also works
+  for an arbitrary $i$, so we conclude that $Sigma_i in "SO"(2)$. The position of body $1$
+  was pinned, which means that $r_1 = O_1 - O_s$ is a fixed length (call it $l_1$) vector 
+  determined by $r_1 = l_1 Sigma_1 s_1$. Since $l_1$ and $s_1$ are fixed, this is determined
+  entirely by $Sigma_1$. Likewise, the $i$-th body position $r_i = O_i - O_s$ is determined
+  by $r_i = l_i Sigma_i s_(i - 1, 1)$. By induction this is only dependent on the $Sigma_i$. 
+  Hence each position and orientation of each frame is fully determined by an element of 
+  $"SO"(2)$, so the configuration manifold is taken to be
+  $
+    Q = "SO"(2)^n subset Q_"free".
+  $
+  There is an even better way to write this: $"SO"(2)$ is actually diffeomorphic to the circle
+  $S_1$, and hence $Q tilde.equiv (S^1)^n tilde.equiv T^n$ is the $n$-torus. In particular,
+  for two joints we obtain the well-known torus $T^2$.
+])
+
+=== Kinetic energy and the Euler-Lagrance equations
+
+As we all know from Lagrangian mechanics, the time evolution of a mechanical system is given
+by solving the Euler-Lagrange equations, which in turn find the stationary points of the 
+Lagrangian $L = T - V$, where $T$ is the kinetic energy and $V$ is the potential energy.
+
+We will extend this to the geometric setting, and here we will see the first applications
+of the Riemannian / affine connection formalisms to mechanics. In particular, the 
+Euler-Lagrange equations have a very nice interpretation.
+
+Let us start with the simplest cases. We need to talk about mass and inertia to talk about 
+kinetic energy, and this finally forces us to give a definition of what a rigdbody actually
+is.
+
+#definition("Rigid body", [
+  A _rigid body_ is a compact subset $B subset RR^3$, together with a reference frame 
+  $F_b = (Sigma_b, O_b)$, as well as a finite Borel measure $mu$ on $RR^3$ with support equal 
+  to $B$. The _mass_ of $B$ is defined as $mu(U) = integral_B d mu$.
+])
+
+To keep the abstractness slightly under control, we provide some motivation for the measure-
+theoretic aspect of a rigidbody. $mu$ simply represents the mass density of $B$. The reason
+for using a measure is that we can rigorously consider points or lines with no thickness
+as still having some mass. For example, if $B$ is a single point $chi$, then the measure 
+$mu$ can be chosen so that any open subset of $RR^3$ that contains $chi$ has measure $m$,
+and any other has measure $0$. Then the mass ends up being just $m$.
+
+From now on we will often denote a point in the rigidbody by $chi$. We will often denote a 
+rigidbody by $(B, mu)$, leaving the reference frame $F_b$ implicit.
+
+#definition("Center of mass", [
+  Let $(B, mu)$ be a rigidbody. The _center of mass_ of $B$ is 
+  $
+    chi_c = 1 / mu(B) integral_B chi d mu.
+  $
+  Note that here the integral is taken componentwise in $chi$.
+])
+
+#note([
+  The reference frame for a rigidbody will implicitly assume to be chosen such that the
+  center of mass corresponds to $(0, 0, 0)$.
+])
+
+Another important feature of rigidbodies is their inertia tensor.
+
+#definition("Inertia tensor", [
+  Let $(B, mu)$ be a rigidbody, and let $chi_0 in RR^3$. The _inertia tensor of $B$ about 
+  $chi_0$_ is a linear map $I_(chi_0) : RR^3 --> RR^3$ defined by
+  $
+    I_(chi_0) (v) = integral_B (chi - chi_0) times (v times (chi - chi_0)) d mu.
+  $
+])
+
+This yields a positive definite, symmetric matrix for the standard inner product on $RR^3$.
+We'll often denote the inertia tensor about the center of mass by $I_c$.
+
+Now we can finally speak about _kinetic energy_. As we know, kinetic energy comes from
+rotational and translational energy. However, first we need to say something about what it
+means for a rigidbody to even undergo a motion.
+
+#definition("Motion", [
+  Let $(B, mu)$ be a rigidbody. A _motion_ of $B$ is a smooth curve 
+  $gamma : I --> "SO"(3) times RR^3$, denoted $gamma(t) = (R(t), r(t))$.
+  The _position_ of a point $chi in B$ at time $t$ is 
+  $x(t) = r(t) + R(t) chi$.
+])
+
+At this point our notation seems to have broken down quite completely. But we trudge on...
+
+The rotation part $R(t)$ defines a skew-symmetric matrix $hat(Omega) (t) = R(t)^T dot(R)(t)$.
+In $RR^3$, multiplication with a skew-symmetrix matrix is represented by cross product
+with a vector, and the matrix $hat(Omega)$ is skew-symmetric. Hence we view it as a 
+vector, denoted $Omega$.
+
+#definition("Kinetic energy", [
+  Let $(B, mu)$ be a rigidbody undergoing a motion $gamma(t) = (R(t), r(t))$. The _kinetic
+  energy_ of $B$ is defined as a sum 
+  $
+    T(t) = T_"trans" (t) + T_"rot" (t),
+  $
+  where $T_"trans" (t) = 1 / 2 mu(B) norm(dot(r)(t))^2$, and
+  $T_"rot" = 1 / 2 chevron I_c (Omega(t)), Omega(t) chevron.r$.
+])
+
+The components represent the rotational and translational kinetic energies.
+
+A problem arises when we want to consider more than just a single rigidbody, and perhaps
+an interconnected set of them. As we have seen we take a configuration manifold representing
+our system, and then do our mechanics there. But an abstract manifold has (a priori) no
+inner product and norm! Unless... we use Riemannian manifolds. We will now make it 
+precise what we mean by this.
+
+We will assume we have a set of $n$ rigidbodies ${(B_i, mu_i)}$, as well as a configuration
+manifold $Q$ for their reference frames. Write $r_i = O_i - O_s$. 
+
+Now let $gamma : I --> Q$ be any differentiable curve starting at $q_0 in Q$. We get a 
+differentiable curve $gamma_i = pi_i compose gamma : I --> "SO"(3) times RR^3$, starting
+at $(R_(i, 0), r_(i, 0))$. The differential at $t = 0$ gives
+$
+  gamma_i '(0) = d gamma_i (0) (d / (d t)) in T_(q_0) Q,
+$
+a tangent vector in $T_q_0 Q$. Observing that $gamma_i$ is in fact a motion, we can associate
+to this tangent vector (call it $v_0$) the number $T(0)$, which is the kinetic energy of the
+rigidbody $(B_i, mu_i)$ under the motion $gamma_i$. For any tangent vector $v$ we can find a 
+differentiable curve starting with $v$ as its velocity, and hence we can repeat this 
+procedure to get a map $T_i : T Q --> RR$. This map represents the kinetic energy of the 
+$i$-th rigidbody. Importantly, this can be represented as a positive semidefinite $(0, 2)$-
+tensor field (really gotta find out what that means...), written 
+$
+  T_i (v) = 1 / 2 B_i (v, v).
+$
+Summing these gives the _kinetic energy metric_.
+
+#definition("Kinetic energy metric", [
+  The _kinetic energy metric_ on $Q$ is $g = B_1 + ... + B_n$.
+])
+
+Next we will introduce the notion of Lagrangians.
+
+#definition("Lagriangian", [
+  Let $Q$ be a configuration manifold. A (time-independent) _Lagrangian_ is a smooth map 
+  $L : T Q --> RR$.
+])
+
+The 
+
+The definition is very simple, and admits a lot of flexibility. We will narrow the range of
+Lagrangians that we want to consider immediately: For a configuration manifold $Q$ with 
+kinetic energy metric $g$, we may define the associated lagrangian to be 
+$L_g (v) = g(v, v)$. We also recall that we have a uniquely determined Levi-Civita connection
+$nabla_g$ on $Q$. In this case there is an extremely slick way to write down the 
+Euler-Lagrange equations:
+
+#theorem("Euler-Lagrange equations with no potential energy", [
+  In the situation described above, the solutions to the Euler-Lagrange equations are exactly 
+  the geodesics of $nabla_g$.
+], [
+
+])
+
+Now we are ready to state the Euler-Lagrange equations?
+
+=== Example: Satellite in 3D space
+
+We use the model of a free rigidbody with a fixed centerpoint.
+
+It reduces to the equation 
+
+$
+  dot(R)(t) = R(t) hat(Omega)(t),
+$
+
+and then we can simulate this.
+
+=== 2nd example illustrating holonomy?
+
 #pagebreak()
 
 = Theory <sec-theory>
@@ -883,14 +1286,15 @@ setting.
 #remark([
   For readers familiar with the notion of a _commutative diagram_, the condition 
   $pi_(T M) compose Phi = pi$ can be expressed as the commutativity of the following
-  diagram:
+  diagram:T
 
-  #align(center, 
-    diagram(cell-size: 15mm, $
-      U edge(Phi, ->) edge("d", pi, ->) & T M edge("dl", pi_(T M), ->, label-side: #left) \
-      M 
-    $)
-  )
+
+//  #align(center, 
+//    diagram(cell-size: 15mm, $
+//      U edge(Phi, ->) edge("d", pi, ->) & T M edge("dl", pi_(T M), ->, label-side: #left) \
+//      M 
+//    $)
+//  )
 ])
 
 Given a nonlinear control system as above we write the _equations of motion_ as 
@@ -1110,7 +1514,7 @@ a control-affine system.
     dot(x) = Phi(x) = x,
   $
   according to @eqn-eqns-of-motion.
-])
+], label: <ex-integrator>)
 
 For a general affine nonlinear system, the affine structure of $Phi$ implies that there is
 a unique $f in frak(X)(M)$ and a vector bundle map $G : U --> T M$ such that 
@@ -1321,7 +1725,7 @@ desired controller $kappa$.
   $cal(D)$.
 ], [
   This proof is found in the references of @bundles.
-])
+], label: <cor-safety-filter>)
 
 == CBFs for Geometric Mechanical Systems
 
@@ -1336,11 +1740,13 @@ Euler-Lagrange equations in $RR^n$ to the Riemannian setting.
   A _simple mechanical control system_ (SMCS) is a tuple $Sigma = (Q, g, V, cal(F))$ 
   consisting of the following data: An $n$-dimensional manifold $Q$ (called the 
   _configuration manifold_), a Riemannian metric $g$ (the _kinetic energy metric_), 
-  a function $V in C^oo(Q)$ (the _potential function_), and a rank $m$ codistribution
+  a function $V in C^oo (Q)$ (the _potential function_), and a rank $m$ codistribution
   $cal(F)$ (the _input codistribution_).
 ])
 
-This definition is a special case of the nonlinear system from @def-nonlinear-control-system,
+Recalling that a codistribution is just a subbundle of $T^* Q$, we see that
+this definition is nothing but a special case of the nonlinear system from 
+@def-nonlinear-control-system,
 where the bundle $pi : U --> M$ is just $T Q --> Q$. (Actually, this needs some closer
 inspection. How are these connected?)
 
@@ -1349,7 +1755,20 @@ inspection. How are these connected?)
   $pi_(T^*Q) compose F = pi_(T Q)$.
 ])
 
-[Levi-Civita connection...]
+We would like to write down the equations of motion for a SMCS. This requires us to use the
+_Levi-Civita connection_ from @thm-Levi-civita, denoted by $nabla$. For a curve 
+$gamma : I --> Q$ in the configuration manifold, $nabla_dot(q) dot(q)$ is the _geometric
+acceleration_ of $q$, valued in $T Q$. In terms of $nabla$, the equations of motion are
+written as 
+
+$
+  nabla_dot(q) dot(q) = -"grad" V_q + (F(dot(q)))^sharp.
+$<eqn-SMCS-eqns-of-motion>
+
+Here $(dot)^sharp$ denotes the _tangent-cotangent isomorphism_, $chevron.l omega_q, v_q
+chevron.r = chevron.l omega_q ; v_q chevron.r$ for $v_q in T Q, omega_q in T^* Q$.
+
+[Task: Show that this reduces to the Euler-Lagrange equations in Euclidean space].
 
 #definition("(Un)actuated distribution", [
   Let $Sigma$ be an SMCS. The _unactuated distribution_ $U Q$ of $Sigma$ is the coannihilator
@@ -1361,15 +1780,188 @@ inspection. How are these connected?)
   $A_q Q = U_q Q^perp$.
 ])
 
+We should interpret this as meaning: $U Q$ consist of all tangent vectors that result in no
+change when some input $F_q$ is applied to it, in other words it tells us the directions
+in which it is impossible to move given any input.
+
 By construction, at each configuration $q in Q$, the tangent space $T_q Q$ splits as the direct
+sum $T_q Q = A_q Q plus.o U_q Q$. Thus, for every $v_q in T_q Q$ there is a unique 
+$v_q^A in A_q Q$ and $v_q^U in U_q Q$ for which $v_q = v_q^A + v_q^U$. This splitting induces 
+vector bundle maps $pi_A, pi_U : T Q --> T Q$, which project onto the factors of $T_Q$. 
+It is useful to understand the interaction between the covariant derivative and these maps.
 
+#lemma([
+  Let $(Q, g)$ be a Riemannian manifold and $X, Y in frak(X)(Q)$. For any vector bundle 
+  map $A : T Q --> T Q$,
+  $
+    nabla_X (A compose Y) = A compose nabla_X Y + (nabla_X A) compose Y,
+  $
+  where the covariant derivative $nabla_X A$ is computed as a tensor field.
+], [
+  This requires tensor fields and hence is sort of incomprehensible...
+])
 
-= Results <sec-results>
+== Backstepping construction
+
+We end this theory section by developing a method for synthesizing a CBF for an SMCS from a 
+safety constraint on its configuration manifold $Q$. 
+
+We will lift a configuration safety specification on $Q$ to a CBF on $T Q$ by penalizing 
+error to a safe configuration-level vector field on $Q$. We will also develop the method
+in a way that avoids computations of the higher-order tangent bundles like $T (T Q)$. The
+process is outlined as follows:
+
+#set enum(numbering: "i)")
++ Identify a safety specification $h_0$ on $Q$.
++ Find a smooth, safe velocity field $kappa$ for $h_0$ on $Q$.
++ Use $h_0, kappa$ in backstepping to produce a CBF for $Sigma$
+
+We begin with the simplest task first: Defining what it means to be a safety specification.
+
+#definition("Safety specification", [
+  A _configuration safety specification_ on a manifold $Q$ is a function $h_0 in C^oo (Q)$ for
+  which zero is a regular value. We denote its superlevel set $h_0^(-1) (RR_(>= 0))$ by
+  $C_0$.
+])
+
+We will assume that some safety specification $h_0$ is already given. The first task is to
+generate a smooth, safe velocity vector field on $Q$ for the configuration safety specification
+$h_0$. To accomplish this, we construct a smooth vector field $kappa in frak(X)(Q)$ for which
+$d (h_0)_q kappa_q > -alpha(h_0(q))$, for all $q$ in some open set $D_0 supset C_0$ and some
+$alpha in cal(K)_oo$. Let us recall the single integrator system from @ex-integrator. We start
+by showing that designing $kappa$ is reducible to designing a smooth safety filter for 
+the single integrator on $Q$.
+
+#lemma([
+  Let $h_0$ be a safety specification and $kappa_"HS"^Q in frak(X)(Q)$, be any smooth safety
+  filter for the single integrator on $Q$. Then there is an open set $D_0 supset C_0$ on
+  which 
+  $
+    kappa_q = kappa_"HS"^Q (q) + delta "grad" h_0|_q
+  $
+  satisfies $d (h_0)_q kappa_q > -alpha(h_0(q))$ for all $q in D_0$ and any $delta > 0$.
+], [
+  Recall what it means to be a "safety filter": from @cor-safety-filter we see that 
+  $kappa_"HS"^Q$ should be a map $frak(X)(Q) times D_0 --> T Q$. For any 
+  $kappa in frak(X)(Q)$ it should satisfy 
+  $
+    kappa_"HS"^Q (kappa, p) = kappa(p) + lambda_"HS"(a(p), b(p)) G_p^* nabla h_p.
+  $
+  However, this requires $h_0$ to be a CBF for the single integrator on $Q$, which we 
+  now will prove is the case.
+
+  Fix some smooth $alpha in cal(K)^oo$, and let $V supset C_0$ be an open set for which 
+  $V backslash C_0$ contains no critical points [NOTE: We haven't yet justified the existence of
+  such a set...]. For any $q in V$, either $h_0 (q) > 0$ or $d (h_0)_q$ is nonzero, since there
+  were no critical points. This implies that 
+
+  $
+    sup_(v_q in T_q Q) d (h_0)_q (v_q) > -alpha(h_0 (q)),
+  $
+
+  since if $h_0 (q) > 0$ we may pick $v_q = 0$, and otherwise $(h_0)_q$ is nonzero, meaning
+  that we can choose the LHS arbitrarily large. Thus $h_0$ is a CBF on the single integrator.
+  Then @cor-safety-filter gives a smooth safety filter $kappa_"HS"^Q$ with a non-strict barrier
+  inqueliaty on an open sert $D_0 supset C_0$, namely
+  $
+    d h_p kappa_"HS"^Q (p) >= -alpha(h(p)).
+  $
+  Adding $delta "grad" h_0$ to $kappa_"HS"^Q$ makes the inequality strict on D_0. To see this,
+  just simply note that 
+
+  $
+    d h_p (kappa_"HS"^Q (p) + delta "grad" h_0 (q)) = &
+    d h_p (kappa_"HS"^Q (p)) + d h_p (delta "grad" h_0 (q)) \ 
+    = & d h_p (kappa_"HS"^Q (p)) + delta g("grad" h_0 (q), "grad" h_0 (q)).
+  $
+  This concludes the proof.
+], label: <lem-safety-filter>)
+
+This means that, given any configuration safety specification, we can find a smooth, globally
+defined safe vector field that satisfies a strict barrier condition on a neighbourhood of 
+$C_0$. 
+
+Now we will discuss the construction of a CBF for a mechanical system. We will consider
+the CBF candidate 
+
+$
+  h(v_q) = h_0 (q) - epsilon / 2 norm((v_q - kappa_q)^A)^2
+$<eqn-CBF-from-safety-spec>
+
+for $v_q in T_q Q$, where $epsilon > 0$ is a design parameter and $norm(dot)$ is induced
+by the kinetic energy metric. We interpret the norm term as penalizing the projection
+of error to the safe velocity field $kappa_q$ onto the space of directions in which we 
+can actuate: In other words, we penalize errors that could have been resolved given
+our actuation conditions. The scalar $epsilon$ tunes how close $h$ is to the constraint
+$h_0$ on $Q$; smaller $epsilon$ yield a function that better approximates the safe 
+configuration set, at the cost of potentially higher actuation. 
+
+Now we must show that $h$ is a CBF for $Sigma$. We will use the equations of motion described
+in @eqn-SMCS-eqns-of-motion, and write $dot(h) (v_q, F_q)$ in place of 
+$d h_v_q Phi (v_q, F_q)$; in other words the CBF condition can be written as
+$sup_(F_q in cal(F)_q) dot(h)(v_q, F_q) > -alpha(h(v_q))$. As $dot(h) (v_q, F_q)$ and 
+$d h_v_q Phi (v_q, F_q)$ are equivalent, our CBF theory translates immediately.
+
+The next lemma establishes that $h$ is in fact a CBF. Haha, no it doesn't!
+
+#lemma([
+  Let $Sigma$ be a SMCS and $kappa in frak(X)(Q)$. Consider the CBF candidate $h$ described 
+  above. For any $v_q in T_q Q$ and $F_q in cal(F)_q$, we have
+  $
+    dot(h)(v_q, F_q) = d(h_0)_q (v_q) + epsilon chevron e_q^A, nabla_v_q kappa_q
+    + "grad" V_q - (nabla_v_q pi_A)(e_q) chevron.r - epsilon F_q (e_q^A)
+  $
+  where $e_q = v_q - kappa_q$ and $nabla_v_q pi_A$ is the covariant derivative of $pi_A$ as
+  a (1, 1)-tensor field.
+], [
+  Let $dot(q) : I(v_q) --> T Q$ be the unique maximal solution to @eqn-SMCS-eqns-of-motion 
+  under a force controller $F$ with $F(v_q) = F_q$
+
+  ... More proof ...
+])
+
+The next lemma establishes that $h$ is indeed a CBF, provided that the unactuated distribution
+is not needed for configuration safety.
+
+#theorem("h is a CBF", [
+  Consider a SMCS $Sigma = (Q, g, V, cal(F))$. Let $h_0$ be a configuration safety 
+  specification, and let $kappa in frak(X)(Q)$ be a smooth vector field as obtained from 
+  @lem-safety-filter. Then, for all $epsilon > 0$, $h$ from @eqn-CBF-from-safety-spec is a
+  CBF for $Sigma$ on $T D_0 subset T Q$, with the same $alpha in cal(K)_oo$ as on 
+  @lem-safety-filter.
+], [
+
+], label: <thm-CBF-main>)
+
+Finally, we prove that under the circumstances of @thm-CBF-main, the set $C_0$ is actually
+forward invariant.
+
+#theorem("Forward invariance under CBF control", [
+  Consider the setting of @thm-CBF-main. Let $F$ be any locally Lipschitz control force for
+  which $dot(h)(v_q, F(v_q)) >= -alpha(h(v_q))$ for all $v_q in T D_0$. For any safe initial 
+  velocity $dot(q)(0) = dot(q)_0$ with $h(dot(q)_0) >= 0$, the trajectory 
+  $dot(q) : I(dot(q)_0) --> T Q$ of the closed-loop system satisfies $q(t) in C_0$ for all
+  $t in I_(>= 0)(dot(q)_0)$.
+], [])
+
+#pagebreak()
+
+= Simulation <sec-simulation>
+
+As a simple example, we consider a satellite modelled as a rotating rigid body on 
+$"SO"(3)$. We assume that the rigidbody has inertia tensor $J = "diag"(J_1, J_2, J_3)$ with
+$J_1 = J_2$, and is actuated about the $e_1$ and $e_2$ body-fixed axes.
+
+#pagebreak()
 
 = Conclusion
 
+The theory of CBFs has been extended to abstract manifolds, and the backstepping method 
+for generating them has been explained in detail. We also demonstrate the theory uding
+an example.
+
 We use @semialgebraic and @bundles.
 
-= Bibliography
+#pagebreak()
 
 #bibliography("bibliography.bib")
