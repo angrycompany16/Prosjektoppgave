@@ -73,3 +73,5 @@
 #let corollary(content, label:none) = statement(title: "", type: "Corollary", label: label, ignoreProof: true, italicContent: false, boxed: true, content, [])
 #let proofcorollary(content, proof, label:none) = statement(title: "", type: "Corollary", label: label, ignoreProof: false, italicContent: false, boxed: true, content, proof)
 
+// More random functions
+#let evaluated(expr, size: 100%) = $lr(#expr|, size: #size)$

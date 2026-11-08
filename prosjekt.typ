@@ -1,4 +1,4 @@
-#import "conf.typ" as conf: statement, definition, remark, example, proposition, note, setup, theorem, namedproposition, problem, lemma, corollary, proofcorollary
+#import "conf.typ" as conf: statement, definition, remark, example, proposition, note, setup, theorem, namedproposition, problem, lemma, corollary, proofcorollary, evaluated
 // #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #set document(
   title: [Geometric mechanics and control barrier functions]
@@ -27,8 +27,10 @@
 ))[
   = Abstract <sec-abstract>
 
-  This (paper? Project) introduces the theory of geometric control theory, as well as the
-  extension of the control barrier function framework to this setting.
+  This project thesis aims to introduce the theory of geometric control. Supporting this 
+  we will also need to discuss geometric mechanics. These frameworks present reformulations
+  of classical control theory and mechanics, but rephrased in the modern language of 
+  control theory. 
 
   #lorem(100)
 
@@ -56,48 +58,87 @@
   (or possibly a Lie group).
 
   @bundles generalizes Control Barrier Functions to the geometric case, and provides basic
-  tools for generating such functions. On the other hand, @semialgebraic leverages tools from 
-  optimization and real algebraic geometry to strengthen formal properties of these, as well
-  as providing algorithms for synthesis of Control Barrier Functions. In this thesis, the aim
-  is to cover the preliminary knowledge required to understand both these perspectives, explain
-  the theory, and provide comparisons along the way. We also (hopefully) include a simulated 
-  example.
+  tools for generating such functions. 
+
+  We will in particular study mechanical systems in this thesis, as this is often where the
+  geometric perspective shines the brightest. To that end, we will also introduce the theory
+  of geometric mechanics, which is a reformulation of classical mechanics to the language
+  of differential geometry. We will also include simulation examples.
+
+  Finally, a word on motivation: To many people this framework may seem like a 
+  complete mess of abstract and unnecessary nonsense. Indeed, when doing practical simulations
+  the equations often reduce to more tractable and familiar Euclidean equations, as we will
+  see later on. The motivation for the more abstract framework we present is twofold. First,
+  complicated equations such as the equations of motion are often simpler to write in our
+  setting. More importantly, however, this abstract setting can lead to genuinely new 
+  discoveries. As an example, consider a cat dropped from an upside down position. It is
+  well-known that cats always land on all fours, and indeed repeating this experiment at home
+  verifies this fact. This is not possible in the usual Euler-Lagrange Euclidean framework, 
+  since only external forces and torques can change the orientation of the object. The 
+  phenomenon is only visible when once accounts for the geometry of the body. The change
+  arises due to the so-called _holonomy_ of the connection. Unfortunately we cannot discuss 
+  this in any detail in this thesis, but the interested reader may have a look at chapter
+  9 of @gauge_theory_of_the_falling_cat, although it is very technical. 
+
 ]
 
 #set heading(numbering: "1.") 
 
-= Notation <sec-notation>
+= Notation and conventions <sec-notation>
 
 We denote subset inclusion by $subset$, even if the inclusion may not be strict. If the 
-inclusion is in fact strict, we shall be explicit about saying so. We let $k[x_1, ..., x_n]$ 
-denote the ring of polynomials over a field $k$ (basically always $k = RR$).
+inclusion is in fact strict, we shall be explicit about saying so. When we say _smooth_, 
+this will usually have the standard meaning of $C^oo$. However, most of the theory in this
+thesis can also be adapted to a $C^k$-setting without much issue.
+
+If $A supset B$ is a subset, we will denote the set difference by either $A backslash B$ or
+$A - B$, both meaning ${a in A | a in.not B}$.
 
 #pagebreak()
 
 #set math.equation(numbering: "(1.1)")
 
-= Preliminaries <sec-prelims>
+/*
 
-== Differential geometry
+figure list:
+Alexwright at English Wikipedia, Public domain, via Wikimedia Commons
 
-This section is intended for quickly covering the notation, definitions and some of the most
-fundamental results  that this thesis depends on. We will mainly follow
+
+
+
+
+
+
+
+*/
+
+= Preliminaries of differential geometry <sec-prelims>
+
+This section intends to cover the notation, definitions and some of the most
+fundamental results that this thesis depends on. We will mainly follow
 @leesmooth and @leeriem, and we do not cover the basics of point set topology. Hence we assume
 that the reader is familiar with the definitions of topological spaces, continuous maps, bases
-of topological spaces, Hausdorff spaces, etc.
+of topological spaces, Hausdorff spaces, etc. We must also assume a very small amount of 
+abstract algebra from the reader: We have to talk about groups, homomorphisms and 
+group actions, moreover we will occasionally encounter _rings_ and _modules_. However,
+no deep knowledge beyond the definitions will be required, so the reader can easily
+look these terms up whenever they occur.
 
-=== Smooth Manifolds
+In the interest of somewhat limiting the length of this thesis, there will mostly be 
+definitions and constructions, without too many actual computations or results. 
 
-First we define what it means to be a manifold. 
+== Smooth Manifolds
+
+The most basic and central notion of differential geometry is that of a manifold.
 
 #definition(
   "Manifold",
   [
     A ($r$-times differentiable) _manifold_ is a topological space $X$ that is Hausdorff and 
     second countable, equipped with a $cal(C)^r$ atlas. That is, a collection 
-    ${(U_i, phi_i)}_(i in I)$ of open subsets $U subset X$ that cover $X$, and homeomorphisms
-    $phi_i : U_i --> RR^n$ for some $n$ (independent of $i$). These so-called charts are 
-    required to have $cal(C)^r$ transition maps:
+    ${(U_i, phi_i)}_(i in I)$ of open subsets $U subset X$ that cover $X$, and continuous maps
+    $phi_i : U_i --> RR^n$ for some $n$ (independent of $i$) that are homeomorphic onto their 
+    images. These so-called _charts_ are required to have $cal(C)^r$ transition maps:
     for $(U_i, phi_i), (U_j, phi_j)$, the composition 
     $
       phi_i^(-1) (U_i inter U_j) attach(-->, t: phi_i^(-1))
@@ -117,7 +158,44 @@ however this requires us to lay down some more groundwork first.
 Note that most of the time we will be assuming our manifolds to be $C^oo$. This is typically
 referred to as a smooth manifold.
 
-Examples (Euclidean space, Sphere, Projective space)
+#example("The circle", [
+  Consider as a first example the 1-sphere (circle), which we will define as 
+  $S^1 = {x in RR^2 | norm(x)_2 = 1}$, equipped with the subspace topology from $RR^2$. 
+  Letting $U_1 = S^1 backslash {(0, 1)}, U_2 = S^1 backslash {(0, -1)}$ be two subsets of
+  $S^1$. Clearly these give an open cover. Now define homeomorphisms $phi_i : U_i --> RR$ by
+  _sterographic projection_ #footnote([It is defined as $phi_1 (x, y) = x / (1 - y)$, 
+  and $phi_2 (x, y) = x / (1 + y)$. One can show that this is a homeomorphism and that
+  the transition maps are smooth.]). Then the $(U_i, phi_i)$ give charts for $S^1$, which
+  makes it into a smooth manifold.
+
+  We see that this manifold is 1-dimensional, even though it lives in $RR^2$. That is because 
+  it has no "thickness", or because it is locally described by a single coordinate.
+], label: <ex-circle-mfld>)
+
+#example("Euclidean space", [
+  A tautological example is $RR^n$ with the single chart $(RR^n, id_(RR^n))$.
+])
+
+#example("Projective space", [
+  The $n$-th real projective space is the topological space consisting of lines through the
+  origin. More precisely, it is described by a quotient of $RR^(n+1) backslash {0}$
+  where two points $x, y$
+  are identified if $(x_0, .., x_n) = lambda(y_0, ..., y_n)$ for some $0 != lambda in RR$.
+  We denote the class of a point $x$ by $[x_0:...:x_n]$. The correct way to view this is
+  as the line in $RR^(n + 1)$ that goes through the origin and the point $x$. Denote this
+  space by $RR P^n$.
+
+  We give $RR P^n$ the quotient topology from $RR^(n + 1)$ and pick a cover as follows. Set
+  $U_i = {[x_0 : ... : x_n] in RR P^n | x_i != 0}$. This is an open subset, and since any
+  line $[x_0 : ... : x_n]$ must have at least one nonzero coordinate, these give a cover of
+  $RR P^n$. The assignment $phi_i : U_i --> RR^n$ given by 
+  $phi_i ([x_0 : ... : x_n]) = (x_0 / x_i, ..., x_n / x_i)$ provides a homeomorphism 
+  $U_i tilde.equiv RR^n$ so that the transition maps are smooth and hence we get charts
+  for $RR P^n$.
+
+  This example is a classical one, and is heavily studied in other areas of mathematics due
+  to its rich geometric structure.
+])
 
 #remark([
   @def_manifold has a small technical flaw: While it is certainly possible to have different
@@ -128,7 +206,8 @@ Examples (Euclidean space, Sphere, Projective space)
   in cases of ambiguity. For details, see chapter 1 of @leesmooth.
 ])
 
-Using these definitions we can now talk about what a smooth map $f : M --> RR$ should mean:
+Using these definitions we can now talk about what a smooth map $f : M --> RR$ should mean.
+Intuitively, we want to check smoothness on charts where we can just consider Euclidean maps.
 
 #definition([Smooth map into $RR$], [
   A continuous map $f: M --> RR$ is called _smooth at a point_ $p in M$ if there is a chart
@@ -155,10 +234,10 @@ This definition also extends easily to the case where $f : M --> RR^k$.
   be viewed both as a ring or an associative algebra over $RR$.
 ])
 
-As we can see, smoothness properties on manifolds always come from taking some charts and then 
+As we can see, smoothness properties on manifolds come from taking some charts and then 
 considering the map one gets on Euclidean space, where smoothness has its familiar definition.
 
-Hence we arrive at the notion of a smooth map of manifolds:
+Hence we arrive at the notion of a smooth map of manifolds.
 
 #definition("Smooth map of manifolds", [
   Suppose $M, N$ are smooth manifolds. Then a function $F: M --> N$ is called _smooth at a
@@ -179,11 +258,10 @@ Notice that we did not assume anything about continuity in the definition above,
 and so a priori a smooth map could be discontinuous. However,
 it is an easy exercise to show that smoothness implies continuity, as one should expect.
 
-#example("Smooth maps in Euclidean space", [
-  We show that smooth maps in Euclidean space are just smooth in the usual sense.
-])
+It is also easy to see that for open subsets $U, V subset RR^n$, this just recovers the 
+usual definition of smoothness.
 
-=== Tangent and cotangent spaces
+== Tangent and cotangent spaces
 
 Having defined smooth maps on manifold indicates that there should be some notion of taking
 derivatives on of, say, a smooth function $f : M --> RR$. In Euclidean space this is easy:
@@ -219,7 +297,9 @@ more intuitively understandable), however sometimes cotangent spaces will also a
 #note([
   Importantly, there is a natural way to combine a cotangent vector with a tangent vector. 
   If $v in T_P M$ and $xi in T^*_P M$, then since $xi$ is a linear map $T_P M --> RR$, we may
-  evaluate it on $v$. This is usually denoted $chevron v, xi chevron.r = xi(v)$.
+  evaluate it on $v$. 
+  Many authors denote this by $chevron v; xi chevron.r = xi(v)$. We will avoid this for the
+  most part, but in a few instances this way of writing can provide a "notational hint". 
 ])
 
 #example("Tangent vectors in Euclidean space", [
@@ -237,6 +317,29 @@ more intuitively understandable), however sometimes cotangent spaces will also a
   the standard $RR^n$ tangent spaces in the Euclidean case.
 ])
 
+#figure(
+  image(
+    "images/Image_Tangent-plane.svg",
+    width: 50%,
+  ), 
+  caption: [
+    The tangent space of $S^2$ at a point.
+    #link("https://commons.wikimedia.org/wiki/File:Image_Tangent-plane.svg", 
+      [Alexwright at English Wikipedia], 
+    ) Public domain, via Wikimedia Commons
+  ],
+)
+
+More sophisticated examples are usually difficult to compute directly from this definition,
+but it can be shown that for a manifold that is actually a subset of $RR^N$ for some 
+$N$, the tangent space at a point $p in RR^N$ can actually be described geometrically as 
+${x in RR^N | chevron x, p chevron.r = 0}$. Using this one can show, for example, that
+the tangent space $T_p S^1$ of the circle at some point is just isomorphic to $RR$ as an
+$RR$-vector space.
+
+In general, the dimension of the tangent space is always equal to the dimension of the 
+manifold, although we will not show this.
+
 Now that we have tangent spaces at each of the points of our manifolds, we can say what
 it means to take the derivative (or differential) at a point of some smooth map of manifolds.
 
@@ -251,17 +354,31 @@ it means to take the derivative (or differential) at a point of some smooth map 
     d F_p (v) (f) = v(f compose F).
   $
 ])
-
 It can be shown that this does in fact give a derivation. The construction is meant to be
 analogous to the Jacobian in our familiar Euclidean setting. Indeed, the next example
 shows that the differential agrees with the Jacobian matrix in this setting:
 
 #example("Differentials agree with Jacobian", [
-  Let $U subset RR^n$ and $V subset RR^m$ be open subsets of Euclidean spaces, and let 
-  $F : U --> V$ be a smooth map. If we pick some $p in U$, the differential becomes a map
-  $d F_p : RR^n --> RR^m$ which acts on ...
-
-  Need to finish this later.. :(
+  Let $F : RR^n --> RR^m$ be a smooth map. If we pick some $p in RR^n$, the differential 
+  becomes a map $d F_p : T_p RR^n --> T_F(p) RR^m$. Now the standard basis ${e_1, ..., e_n}$
+  of $RR^n$ corresponds exactly to the basis
+  ${partial / (partial x_1)|_p, ..., partial / (partial x_n)|_p}$ of 
+  $T_p RR^n tilde.equiv RR^n$. We investigate the map on basis vectors. We have 
+  $
+    d F_p (partial / (partial x_i)|_p) (f) = (partial f compose F) / (partial x_i)|_p
+    = sum_(j = 0)^m (partial F_i) / (partial x_j)|_p (partial f) / (partial x_i)|_F(p),
+  $
+  which clearly means that when we represent $d F_p$ as a matrix we get
+  $
+    #let ddx(i, j) = {[$(partial F_#i) / (partial x_#j)$]}
+    d F_p = mat(
+      ddx(1, 1), ddx(1, 2), ..., ddx(1, n); 
+      ddx(2, 1), ddx(2, 2), ..., ddx(2, n);
+      dots.v, dots.v, ..., dots.v;
+      ddx(m, 1), ddx(m, 2), ..., ddx(m, n);
+    ),
+  $
+  which we of course recognize as nothing but the Jacobian matrix.
 ])
 
 In order to take global derivatives we need to stitch together the tangent spaces into one
@@ -290,24 +407,43 @@ $
   d F : T M --> T N.
 $
 
-Finally, it is useful to further discuss some basic properties of maps between manifolds.
-In particular, we consider two interesting types of maps: When we want to map some "larger"
-manifold into a smaller one, we have a _submersion_, and when we want to place the smaller
-manifold inside the larger one, we have an _embedding_. More precisely, we have the following
-definitions:
+There are two important classes of maps between manifolds: immersions and submersions.
+An immersion is usually a case where a manifold sits inside some other manifold, whereas
+a submersion is usually a mapping of some larger manifold onto a smaller one.
 
-#definition("Submersion", [
+#definition("Immersion, submersion", [
   A smooth map $F : M --> N$ is called a _submersion_ if at each point $p in M$, the linear
-  map $d F_p : T_p M --> T_F(p) N$ is a surjective map.
+  map $d F_p : T_p M --> T_F(p) N$ is a surjective map. If the differential is instead
+  everywhere an injective map, we call $F$ an _immersion_.
 ])
+
+When the map $F : M --> N$ is an immersion and also a homeomorphism onto its image, 
+$F : M --> N$ is a very
+well-behaved map. In fact, it is so well-behaved that it has a name.
 
 #definition("Embedding", [
   A smooth map $F : S --> M$ is called an _embedding_ if it is a homeomorphism onto its image
   and at each point $p in M$, the linear map $d F_p : T_p M --> T_F(p) M$ is an injective map.
+  In other words, an embedding is an immersion that is homeomorphic onto its image.
 ])
 
-If we want to speak about surjectivity only at specific points, then there is a closely related 
-notion:
+#figure(
+  image(
+    "images/1280px-Klein_bottle.svg.png",
+    height: 40%,
+  ), 
+  caption: [
+    A klein bottle is a manifold that can be immersed into $RR^3$, but not 
+    embedded. The culprit is the fact that any mapping of the Klein bottle into 
+    $RR^3$ must self-intersect. However, it does embed into $RR^4$. 
+    #link("https://commons.wikimedia.org/wiki/File:Klein_bottle.svg", [Tttrung]), 
+    #link("http://creativecommons.org/licenses/by-sa/3.0/", [CC BY-SA 3.0]), 
+    via Wikimedia Commons.
+  ]
+)
+
+If we want to speak about surjectivity of the differential only at specific 
+points, then there is a notion closely related to being a submersion.
 
 #definition("Regular point, regular value", [
   Let $F : M --> N$ be a smooth map of manifolds, then a point $p in M$ is called a 
@@ -316,7 +452,7 @@ notion:
 ])
 
 We notice that a submersion is simply a smooth map where every point is a regular point.
-There is also a name for points where the differential is not full rank.
+There is also a name for points where the differential is _not_ surjective.
 
 #definition("Critical point", [
   Let $F : M --> N$ be a smooth map of manifolds, then a point $p in M$ is called a 
@@ -325,6 +461,8 @@ There is also a name for points where the differential is not full rank.
   differential becomes the zero map.
 ])
 
+Finally we touch upon the definition of codimension.
+
 #definition("codimension", [
   If $F : S --> M$ as an embedding of smooth manifolds, then the _codimension_ of $S$ in $M$
   is defined as $"codim"(S, M) = dim(M) - dim(S)$.
@@ -332,19 +470,22 @@ There is also a name for points where the differential is not full rank.
 
 In other words, the codimension is a relative version of dimension for embedded manifolds.
 
-=== Integral curves and flows
+== Integral curves and flows
 
 Now that we've set up an appropriate notion of smoothness and derivatives of maps between 
 smooth manifolds, we can begin to approach the idea of a differential equation defined
 on a manifold.
 
 The basic idea is to figure out how to solve an equation like 
+
 $
   dot(x) = F(x)
-$<eqn>
+$<eqn-basic-diff-eq>
+
 on a general manifold. In the equation above, $F$ is a vector field, which we usually think
 of as a smooth function $F : RR^n --> RR^m$. However, for a general manifold we need a slightly
-more sophisticated definition.
+more sophisticated definition. We view a vector field as something that smoothly assigns
+a tangent vector to each point in the tangent space.
 
 #definition("Vector field", [
   Let $M$ be a smooth manifold. A _vector field_ on $M$ is a _smooth section_ of the tangent
@@ -352,27 +493,43 @@ more sophisticated definition.
   $pi_(T M) compose X = id_(M)$. 
 ])
 
-To relate the above definition to out familiar understanding of vector fields, we think of
-a vector field as smoothly associating a tangent vector at each point in the manifold.
-In the case of Euclidean space, the tangent bundle is trivial, which means that a 
-vector field only contains the data of a smooth map $F : U --> RR^n$, however for 
-a general manifold this cannot be assumed.
+We will denote the evaluation of a vector field $X$ at a point $p in M$ by $X_p$.
+This notation makes it easier to distinguish between evaluation of $X$ at a point in $p in M$, 
+and evaluation of $X_p$ at an element $f in C^oo (M)$. 
+
+To relate the above definition to our familiar understanding of vector fields, recall that the 
+tangent bundle in Euclidean space is trivial, which means that a 
+vector field is a smooth map $F : U --> U times RR^n$ where the first component is just the 
+identity, and hence it can be seen as a smooth map $F : U --> RR^n$, as we are used to. 
+However, not every manifold has a trivial bundle (as an example, $S^2$ has a nontrivial tangent 
+bundle by the 
+#link("https://en.wikipedia.org/wiki/Hairy_ball_theorem", [_hairy ball theorem_])). 
 
 A vector field can be multiplied by a smooth function $f in C^oo (M)$ by the formula 
-$f dot X (p) = f(p) X(p)$, where $X(p)$ is a derivation $D : C^oo (M) --> RR$, so the 
-multiplication makes sense (the collection of derivations is an $RR$-vector space). If we
+$(f dot X)_p = f(p) X_p$, where $X_p$ is a derivation $D : C^oo (M) --> RR$, so the 
+multiplication makes sense (the set of derivations is an $RR$-vector space). If we
 denote the set of vector fields on a manifold $M$ by $frak(X)(M)$, this means that we get
 a so-called module over the ring $C^oo (M)$.
 
 Vector fields also have an interpretation as derivations of smooth functions into $RR$. Given
 a vector field $X in frak(X)(M)$ and a smooth function $f : M --> RR$, define a 
-new smooth function $X(f) : M --> RR$ as follows. For $p in M$, let $gamma : I --> M$ be a 
-curve with $gamma(0) = p$ and $gamma'(0) = d gamma_p (d / (d t) |_(t=0)) = v_0 in T_p M$.
-Then take $X(f)$ at $p$ to be $v_0$. This will become useful later.
+new smooth function $X(f) : M --> RR$ as follows. For $p in M$, let $X(f)(p) = X_p (f) in RR$.
+In other words, a vector field (which at a point is a derivation $C^oo(M) --> RR$) can 
+be seen globally as a derivation $C^oo (M) --> C^oo (M)$ by "collecting" all the point
+derivatives into a new function.
 
-In order to solve @eqn on a manifold we need to somewhat adjust our idea of what a solution is.
-We think of (local) solutions by their trajectories, which is a concept that immediately extends
-to manifolds. Later on we also consider flows, which are a sort of global solution to the 
+Given a map of manifolds, there is a very natural way to "pull back" a vector field on $M$.
+
+#definition("Pullback of vector fields", [
+  Let $F : M --> N$ be a smooth map of manifolds, and $X in frak(X)(M)$. The _pullback_
+  of $X$, denoted $F^* X$ is a vector field on $M$ defined by 
+  $(F^* X)_q = X_(F(q))$ for $q in M$.
+])
+
+Now that we have discussed vector fields, let us return to @eqn-basic-diff-eq. We will adjust 
+our idea of what a solution is: Rather than viewing solutions as functions, we will think
+of solutions in terms of their trajectories, a concept that makes sense even on a manifold.
+Later on we also consider flows, which are a sort of global solution to the 
 equation. 
 
 Hence we consider the following question: Given a vector field $X$ and a point $p in M$, 
@@ -381,19 +538,40 @@ to the following definition:
 
 #definition("Integral curve", [
   Let $X$ be a vector field on a smooth manifold $M$. An _integral curve_ is a smooth curve
-  $gamma : I --> M$ (where $I$ denotes some interval in $RR$), such that the derivative
-  $gamma ' (t) := d gamma_t (d / (d t)) in T_(gamma (t)) M$ is equal to $X$ at every point,
-  that is 
+  $gamma : I --> M$ (where $I$ denotes some interval in $RR$), such that at any $t_0 in I$, 
+  the derivative
+  $gamma'(t_0) := d gamma_t_0 (evaluated(d / (d t))_t_0) in T_(gamma (t_0)) M$ is equal to 
+  $X$ at $gamma(t_0)$, i.e. 
   $
-    gamma ' (t) = X(gamma(t)) quad forall space t in J
+    gamma'(t_0) = X_gamma(t_0) quad forall space t_0 in I
   $
 ])
 
 #example("Integral curves of circle vector field", [
-  From @leesmooth.
+  Let us compute some integral curves for the vector field 
+  $F = -y partial / (partial x) + x partial / (partial y)$. It rotates around and around, and
+  can be identified with the map $F : RR^2 backslash {0} --> RR^2$ given by 
+  $F(x, y) = vec(-y, x)$. To find solutions, let $gamma : I --> RR^2 backslash {0}$ be a curve
+  with $gamma'(t) = vec(gamma_1 '(t), gamma_2 '(t))$ its derivative (the notation is justified
+  thanks to the identification of the global differential with the Jacobian in the Euclidean
+  case). Then $gamma_1 '(t) = -gamma_2(t)$, and $gamma_2 '(t) = gamma_1(t)$. Choose 
+  $gamma(0) = vec(r, 0)$ as the starting point of the curve, then we can easily see 
+  (by standard calculus) that the solution is $gamma(t) = r(cos t, sin t)$. This is illustrated
+  in 
 ])
 
-The existence theorem for ODEs gives us uniqueness and existence of integral curves for any  
+#figure(
+  image(
+    "images/Rotational_vector_field.svg",
+    width: 50%,
+  ),
+  caption: [The circular vector field on $RR^2 backslash {0}$. The blue arrows indicate
+  integral curves for different values of $r$. 
+  #link("https://commons.wikimedia.org/wiki/File:Rotational_vector_field.svg", 
+  [Guy vandegrift]), CC0, via Wikimedia Commons.]
+)
+
+The Picard-Lindelöf theorem gives us uniqueness and existence of integral curves for any  
 smooth vector
 field (see @leesmooth, chapter 9). However, these are only guaranteed to exist locally,
 i.e. on some small interval $(-epsilon, epsilon)$. For a good notion of "global" solutions,
@@ -402,8 +580,9 @@ we need to introduce the concept of _flows_.
 This requires some motivation: Assume the setting above, and suppose that for all $p in M$
 the unique integral curve $gamma^p$ starting at $p$ is defined for all of $RR$. Then, for each
 $t in RR$, we can define a map $gamma_t : M --> M$ by sending $p in M$ to the point 
-$gamma^p (t)$. In other words, we take the point $p$ and "slide it along the integral curves
-of $X$". In fact, this gives a _group action_(needs reference) on $M$. This motivates the
+$gamma^p (t)$ (here we assume that $p$ is chosen so that $gamma^p (t)$ exists). 
+In other words, we take the point $p$ and "slide it along the integral curves
+of $X$". In fact, this gives a _group action_ on $M$. This motivates the
 following definition.
 
 #definition("Global flow", [
@@ -415,13 +594,16 @@ following definition.
   $
 ])
 
-The flow is called _smooth_ if the map $theta_t : M --> M$ sending $p$ to $theta(t, p)$ is a 
-smooth map. It is not too hard to show that any flow $theta$ gives a vector field $V$ that
-generates the flow as described above. More precisely,
+We often denote the map $theta(t, dash) : M --> M$ by $theta_t$, and the map 
+$theta(dash, p) : I --> M$ by $theta^p$.
+
+The flow is called _smooth_ if the map theta_t is a 
+smooth map. It is not too hard to show that any smooth global flow $theta$ gives a vector field 
+$V$ that generates the flow. More precisely,
 
 #proposition([
   Let $theta : RR times M --> M$ be a smooth global flow. Define a vector field $V$ by
-  $V(p) = theta^p '(0)$ (the tangent vector to $theta^p$ at $t = 0$). Then this assignment 
+  $V_p = theta^p '(0)$ (the tangent vector to $theta^p$ at $t = 0$). Then this assignment 
   gives a (smooth) vector field $V$, and each curve $theta^p$ is an integral curve of $V$.
   The vector field $V$ is called the _infinitesimal generator_ of $theta$.
 ], [
@@ -443,7 +625,7 @@ following:
 ])
 
 The flow obtained in the above theorem is usually called the _flow generated by $V$_. It will
-be thought of as the "solution" to the differential equation $dot(x) = F(X)$.
+be thought of as the "solution" to the differential equation $dot(x) = F(x)$.
 
 There is an important theorem on positive invariance of closed subsets of a manifold, which is
 often referred to as Nagumo's theorem. To state it for our setting, we first need to set up
@@ -451,44 +633,52 @@ a definition:
 
 #definition("Exterior normal vector", [
   Let $F subset M$ be a closed subset of a smooth manifold, and let $p in F$. A vector 
-  $xi in T_p^* M$ is an _exterior normal vector_ to $C$ at $p$ if there exists 
+  $xi in T_p^* M$ is an _exterior normal vector_ to $M$ at $p$ if there exists 
   $f in C^oo (M)$ with 
   $
     d f_p = xi
   $
   and $f(q) <= f(p)$ for all $q$ in a neighbourhood of $p$ contained in $F$. We denote
-  the set of these vectors by $N_F (p) subset T_p^* M$, and call it the _normal cone_.
+  the set of these vectors by $C_F (p) subset T_p^* M$, and call it the _normal cone_ at $p$.
+  Collecting all these into a bundle we get the normal cone $C_F$.
 ])
 
-[Would be good to provide some simple motivation]
+#remark([
+  If $N subset M$ is an embedded submanifold, then this definition has a nice 
+  intepretation. Since $T_p N subset T_p M$, we may form the quotient bundle 
+  $(T M slash T N)_p = T_p M slash T_p N tilde.equiv (T_p N)^perp$. This is known as the 
+  normal bundle. Its dual at $p$ is $(T_p M slash T_p N)^* = "Ann"(T_p N) subset T_p^* M$ is 
+  the annihilator of $T_p^* M$, this is just saying that a linear map $phi : T_p M --> RR$ 
+  lifts to a map $T_p M slash T_p N --> RR$ iff. $phi(v) = 0$ for every $v in T_p N$. 
+  $"Ann"(T N)$ is known as the _conormal bundle_, and it can be identified with the
+  set (bundle) $C_N$, i.e. the normal cone.
+])
 
-Now we can state the theorem as follows:
+Now we can state the theorem as follows.
 
 #theorem("Nagumo-Bony-Brezis", [
   Let $F subset M$ be a closed subset of a smooth manifold and let $X$ be a vector field on $M$.
-  Then $F$ is forward invariant iff. $chevron xi, X(m) chevron.r >= 0$  for all $m in F$ and
-  $xi in N_F (m)$.
+  Then $F$ is forward invariant iff. $xi(X_m) = chevron xi; X_m chevron.r >= 0$  for all 
+  $m in F$ and $xi in C_F (m)$.
 ], [
-  Might not be particularly relevant...
+  We NEED a reference for this...
 ])
 
 The theorem should be thought of as stating that as long as the dynamics ($X$) point into 
-$F$ at every point in $F$ ($chevron xi, X(m) chevron.r <= 0$), then the set is forward
+$F$ at every point in $F$ (i.e. $chevron xi; X_m chevron.r <= 0$), then the set is forward
 invariant. It has a useful corollary in Euclidean space, which we will use later.
 
 #corollary([
   Let $X$ be a smooth vector field on $RR^n$, and let $g : RR^n --> RR$ be a smooth map.
   If zero is a regular value for $g$, then write $M = g^(-1) (RR_(>=0))$. We have that $M$ 
   is forward invariant for $X$ 
-  if $chevron X(p), nabla g(p) chevron.r <= 0$ for every $p in M$.
+  if $chevron X_p, nabla g(p) chevron.r <= 0$ for every $p in M$.
 ], label: <cor-nagumo>)
 
-Note that here the inner product notation is literally just the inner product in Euclidean 
+Note that here the inner product notation is just the inner product in Euclidean 
 space.
 
-=== Lie groups and Lie algebras
-
-Unfortunately we cannot get away with skipping this I don't think...
+== Lie groups and Lie algebras
 
 Lie groups arise as examples of manifolds that are particularly easy to work with, and 
 naturally occur when one is doing mechanics. The reason is that the _pose_ of a system
@@ -503,7 +693,7 @@ invertible.
   A group $G$ with a topology such that multiplication map 
   $(dash) dot (dash) : G times G --> G$ and inversion map $(dash)^(-1) : G --> G$ are 
   continuous is called a _topological group_. If, moreover, $G$ has a smooth structure
-  with the same maps being smooth instead of continuous, $G$ is called a _Lie group_.
+  with the same maps being smooth as well as continuous, $G$ is called a _Lie group_.
 ])
 
 A _homomorphism_ of Lie groups is nothing but a group homomorphism that is also smooth. It is
@@ -514,25 +704,35 @@ regular.
 
 #example("Well-known Lie groups", [
   Some well-known examples of Lie groups include:
-  - The general linear group $"GL"(RR, n)$,
-  - The orthogonal and special orthogonal groups $O(n)$ and $"SO"(n)$,
-  - The Euclidean and special Euclidean groups $E(n)$ and $"SE"(n)$,
   - The real numbers $RR$ under addition.
+  - The general linear group $"GL"(RR, n)$ of $n times n$-matrices with nonzero determinant, 
+  - The orthogonal and special orthogonal groups $O(n)$ and $"SO"(n)$. $O(n)$ is the subgroup
+    of $"GL"(RR, n)$ of matrices $R$ suc that $R^T R = R R^T = I$. $"SO"(n)$ is the subgroup
+    of matrices $R in O(n)$ with $det(R) = 1$.
+  - The Euclidean and special Euclidean groups $E(n)$ and $"SE"(n)$. $E(n)$ is the group
+    of isometries of $RR^n$, and $"SE"(n)$ is the subgroup of isometries that are 
+    orientation-preserving. This is the group we will most often work with, since elements 
+    of $"SE"(3)$ can be thought of as 
+    can be thought of as poses for a 3D rigidbody with 6 degrees of freedom. We can describe
+    it explicitly:
+    $
+      "SE"(3) = { lr(mat(R, r; 0_(1 times 3), 1) quad |) quad R in "SO"(3), g in RR^3}.
+    $
 ])
 
 The most important class of examples for us are the subgroups of $"GL"(RR, n)$. We refer 
 to these as the _matrix Lie groups_.
 
-#definition("One-parameter subgroup", [
-  A _one-parameter subgroup_ of a Lie group $G$ is a subgroup that is the image of a 
-  Lie group homomorphism $rho : RR --> G$.
-])
-
 The subgroup $frak("so")(n) subset "SO"(n)$ of skew-symmetric matrices plays
 an important role for $"SO"(n)$: Any matrix $A in "SO"(n)$ can be written as $exp(R) = A$
 for a skew-symmetric matrix $R in frak("so"(n))$, where $exp$ denotes the usual matrix
-exponential defined by a power series. This has a specific case of the _Lie algebra_ 
-associated to a Lie group.
+exponential defined by a power series. Similarly, the subgroup 
+$
+ frak("se")(3) = { lr(mat(S, v; 0_(t times n), 0) quad |) quad S in frak("so")(3), v in RR^3 }
+$
+plays the same role for $"SE"(3)$.
+
+These are pecial cases of the _Lie algebra_ associated to a Lie group.
 
 #definition("Lie algebra", [
   A _Lie algebra_ $V$ is an $RR$-vector space together with a bilinear map 
@@ -541,9 +741,9 @@ associated to a Lie group.
   - (Jacobi identity) $[xi, [eta, zeta]] + [eta, [zeta, xi]] + [zeta, [xi, eta]] = 0$.
 ])
 
-We claimed that $frak("so")(n)$ was a Lie algebra. What is the bracket? It is the 
-_matrix commutator_ $[A, B] = A B - B A$. We will also mention another example, that
-will become useful later:
+We claimed that $frak("so")(n)$ and $frak("se")(3)$ were Lie algebras. 
+What is the bracket? It is the  _matrix commutator_ $[A, B] = A B - B A$. We will also
+mention another example, that will become very useful later.
 
 #example("Lie algebra of vector fields", [
   The vector space $frak(X)(M)$ of vector spaces on a smooth manifold $M$ forms a Lie algebra
@@ -555,18 +755,83 @@ will become useful later:
   where $X, Y in frak(X)(M), f in C^oo (M)$. Here we are viewing our vector fields as 
   derivations: in other words, $X(f)$ is a function $M --> RR$ whose value at a point
   $p$ is the directional derivative of $f$ at $p$.
-])
+], label: <ex-lie-alg-vector-field>)
 
 A _morphism of Lie algebras_ is a linear map $rho : V --> U$ that preserves the bracket, i.e.
-$rho([xi, eta]_V) = [rho(xi), rho(eta)]_U$.
+$rho([xi, eta]_V) = [rho(xi), rho(eta)]_U$. A _Lie subalgebra_ $U$ of $V$ is a vector
+subspace $U subset V$ that is a Lie algebra with respect to the Lie bracket from $V$. In 
+practive this means a vector subspace that is closed under taking Lie bracket in $V$.
 
-Go on to define Lie algebra associated to a Lie group, etc. etc.
+There is a useful Lie algebra homomorphism $hat((dot)) : frak("so")(3) --> RR^3$, defined by 
+sending a skew-symmetric matrix 
+$
+  R = mat(0, v_1, v_2; -v_1, 0, v_3; -v_2, -v_3, 0)
+$
+to the vector $vec(v_1, v_2, v_3)$. This is clearly a bijection, with the inverse usually
+denoted by $(dot)^or : frak("so")(3) --> RR^3$. In fact, this is a _Lie algebra isomorphism_.
+Equip $RR^3$ with the Lie bracket $[v, w] = v times w$, and this is easily shown. 
+We slightly abuse notation and also define maps 
+$hat((dot)) : frak("se")(3) --> RR^3 plus.o RR^3$ by sending $R = mat(S, v; 0, 1)$ to 
+$(hat(S), v)$ and likewise denote the inverse map by 
+$(dot)^or : frak("se")(3) --> RR^3 plus.o RR^3$. We will frequently use these isomorphisms to
+jump between $frak("so")(3)$ or $frak("se")(3)$ and $RR^3$ or $RR^3 plus.o RR^3$.
 
-=== Fibered manifolds and bundles
+#definition("Adjoint", [
+  Let V be a Lie algebra, $xi in V$. Define a linear map 
+  $
+    "ad"_xi : V --> V
+  $
+  by $"ad"_xi (eta) = [eta, xi]$. This is called the _adjoint_ of $xi$.
+])
+
+For example, on $frak("so")(3) tilde.equiv RR^3$ the adjoint is given by 
+$"ad"_y (x) = hat(y) x$. We will also sometimes find a use for the dual map 
+$"ad"_xi^* : V^* --> V^*$, defined by $"ad"_xi^*(alpha)(eta) = alpha([xi, eta])$ for any
+$alpha in V^*, xi, eta in V$.
+
+Any Lie group has an associated Lie algebra, which we will now investigate. For this section
+we let $G$ denote some Lie group. For $g in G$, we define the _left translation map_ by 
+$
+  L_g : &G --> G \
+  &h |-> g dot h
+$
+
+This is clearly a Lie group automorphism. Hence the differential 
+$(d L_g)_e : T_e G --> T_g G$ is an isomorphism of vector spaces, and this induces a global
+isomorphism of bundles $T G tilde.equiv G times T_e G$, or in other words any Lie group
+has a globally trivial tangent bundle.
+
+A vector field $X in frak(X)(G)$ is called _left invariant_ if for any $g, h in G$, 
+we have $(d L_g)_h (X_h) = X_(g h)$. Left invariant vector fields are identified by 
+their value at the origin via $X_g = (d L_g) (X_e)$. If $xi in T_e G$ is some element, it is
+useful to let $xi_L$ denote the vector field $g |-> (d L_g)_e (xi)$.
+
+Recall from @ex-lie-alg-vector-field that the vector space $frak(X)(G)$ could be given a 
+Lie algebra structure. In fact, the left invariant vector fields form a Lie subalgebra
+of $frak(X)(G)$. We denote it by $cal(L)(G)$. Moreover, there is an isomorphism
+$
+  T_e G attach(t: tilde, arrow.long) cal(L)(G) \
+  x |-> (x)_L
+$
+With inverse $X |-> X_e$.
+
+#definition("Lie algebra of a Lie group", [
+  The _Lie algebra of $G$_ is the tangent space $T_e G$ at the identity element, with the
+  Lie bracket $[xi, eta] = [(xi)_L, (eta)_L]_e$. We usually denote this by $frak(g)$, as 
+  above.
+])
+
+Clearly we have a Lie algebra isomorphism $cal(L)(G) tilde.equiv frak(g)$.
+
+It is sometimes possible to compute the Lie algebra explicitly. For instance, as we have 
+suggested, the Lie algebra of $"SO"(3)$ is $frak("so")(3)$, the space of skew-symmetric 
+$3 times 3$-matrices, and the Lie algebra of $"SE"(3)$ is $frak("se")(3)$.
+
+== Fibered manifolds and bundles
 
 Bundles are objects that can be thought of as one manifold sitting "on top of" another. 
-They are important because there is a natural bundle associated to each manifold: the 
-(co-)tangent bundle.
+They are important because there are natural bundles associated to each manifold: the 
+(co-)tangent bundles.
 
 There are a few similar notions of bundles, which vary in their degree of "structuredness".
 We will begin with _fibered manifolds_, which are a fairly rough notion of a bundle.
@@ -605,15 +870,15 @@ bundle is a special case of a fibered manifold. One can also show that the rank 
 constant, so if the manifold $B$ is connected, then the rank is constant. This will usually
 be the case.
 
-The tangent and cotangent bundles are examples of vector bundles.
+The tangent and cotangent bundles are examples of vector bundles. In general, when we say
+_bundle_ from now on we will always refer to a smooth fibered manifold, and when we say 
+_vector bundle_ we refer to a smooth vector bundle.
 
-We will generally be assuming the vector bundles to be smooth without stating so.
-
-Finally, it is always interesting to discuss the sections of a bundle:
+Finally, it is always interesting to discuss the sections of a bundle.
 
 #definition("Section", [
-  A _section_ of a vector bundle $pi : E --> B$ is a smooth map $s : B --> E$ such that 
-  $pi compose s = id_B$. The same definition also applies to a fibered manifold.
+  A _section_ of a bundle $pi : E --> B$ is a smooth map $s : B --> E$ such that 
+  $pi compose s = id_B$. 
 ])
 
 Notice that a section of the tangent bundle is precisely a vector field. Later we will obtain
@@ -626,7 +891,16 @@ the fiber $E_p$ (where $s(p)$ lands) is an $RR$-vector space.
 
 (Might also introduce basic operations on vector bundles).
 
-=== Riemannian geometry and connections
+#figure(
+  image(
+    "images/Vector_bundle_with_section.png",
+    width: 50%,
+  ),
+  caption: [A vector bundle $E$ with a section $s$ evaluated at different points.
+    #link("https://commons.wikimedia.org/wiki/File:Vector_bundle_with_section.png", [Tazerenix]), #link("https://creativecommons.org/licenses/by-sa/4.0", [CC BY-SA 4.0]), via Wikimedia Commons.]
+)
+
+== Riemannian geometry and connections
 
 While smooth manifolds are useful for representing geometric objects, they lack an important 
 piece of data: The ability to measure lengths and angles. In the classical Euclidean setting
@@ -643,6 +917,8 @@ This section will for the most part follow @leeriem.
   $M$ is a positive definite symnmetric bilinear form $g : T_p M times T_p M --> RR$ for each
   $p in M$, that varies smoothly in $p$. A smooth manifold together 
   with a Riemannian metric $g$, denoted $(M, g)$ or just $M$ is called a _Riemannian manifold_.
+  If the bilinear form $g$ is only positive semi-definite (i.e. $g(v, v) = 0$ for $v != 0$),
+  then we call $M$ a _pseudo-Riemannian manifold_.
 ])
 
 The riemannian metric can also be globally defined as a smooth map $g : T M plus.o T M --> RR$ 
@@ -650,13 +926,43 @@ that restricts to a positive definite symmetric bilinear form on each fiber. The
 of being a positive definite symmetric bilinear form is just another way of saying it is an 
 inner product.
 
-What follows next is a very important theorem. It states that (fortunately) any smooth manifold
+#figure(
+  image(
+    "images/Tangent_plane_to_sphere_with_vectors.svg",
+    width: 50%,
+  ), 
+  caption: [
+    A Riemannian metric allows us to take inner products on the tangent spaces of
+    our manifolds. 
+    #link("https://commons.wikimedia.org/wiki/File:Tangent_plane_to_sphere_with_vectors.svg", [Mathwriter2718]), 
+    CC0, via Wikimedia Commons.
+  ]
+)
+
+What follows next is a very important theorem. It states that any smooth manifold
 admits a Riemannian metric.
 
 #theorem("Existence of a Riemannian metric", [
   Let $M$ be any smooth manifold. Then there exists a Riemannian metric $g$ on $M$.
 ], [
   Proposition 2.4 in @leeriem. Unfortunately the proof is given as an exercise...
+])
+
+Here is a basic construction on a Riemannian manifold. Let $p in M$, and consider the
+map $T_p M --> T_p^* M$ defined by $v |-> g(v, dash)$. Proving that this is an isomorphism
+is an easy exercise in linear algebra, so we skip it. The map $T_p M --> T_p^* M$ is usually
+denoted $flat$, with the inverse $T_p^* M --> T_p M$ denoted $sharp$. These symbols
+have given rise to the quirky name _musical isomorphisms_.
+
+With a Riemannian metric we can also obtain a notion of the gradient of a function.
+
+#definition("Riemannian gradient", [
+  Let $(M, g)$ be a Riemannian manifold, and let $h : M --> RR$. The _Riemannian gradient_ of
+  $h$ is defined to be the unique vector field $"grad" h in frak(X)(M)$ such that
+  $
+    g("grad" h (q), v) = d h_q (v)
+  $
+  for all $v in T_p Q$. Equivalently, $"grad" h = (d h)^sharp$.
 ])
 
 While Riemannian metrics are great and allow us to do lots of interesting geometry, they
@@ -701,13 +1007,13 @@ _affine connection_. These connections will be our main interest, as they allow 
 derivative of a vector field along another vector field.
 
 #example("The Euclidean connection", [
-  As usual, the case of $RR$^n provides both an illustrating example as well as a template for
+  As usual, the case of $RR^n$ provides both an illustrating example as well as a template for
   constructing connections in more general cases.
 
   Suppose we have two vector fields $X, Y$, viewed as functions $RR^n --> RR^n$. We can 
-  imagine creating a new vector field by, for every point in $RR^n$, taking the directional
+  imagine creating a new vector field by, for every point $p$ in $RR^n$, taking the directional
   derivatives of $Y$'s components in the direction provided by $X$ at that point. Concretely, 
-  this means that for $p in RR^n$, you take
+  this means that for $p in RR^n$, one takes
 
   $
     overline(nabla)_X Y (p) = lr(d / (d t) |)_(t=0) Y (p + t X (p)) = 
@@ -715,13 +1021,13 @@ derivative of a vector field along another vector field.
   $
   
   Thinking of vector fields as derivations, we obtain the slightly more abstract version
-  of this. Given a vector field $Y in frak(X)(RR^n)$,
+  of this. Given a vector field $Y = sum Y_i partial / (partial x_i) in frak(X)(RR^n)$,
   and a vector $v in T_p RR^n = RR^n$, we define the _Euclidean derivative of $Y$ in the
   direction of $V$_ by the formula
 
   $
-    overline(nabla)_v Y = v(Y^1) lr(partial / (partial x_1)|)_p + ... + 
-      v(Y^n) lr(partial / (partial x_n)|)_p,
+    overline(nabla)_v Y = v(Y_1) lr(partial / (partial x_1)|)_p + ... + 
+      v(Y_n) lr(partial / (partial x_n)|)_p,
   $
 
   where for each $i$, $v(Y_i)$ is the result of applying the vector $v$ to the function $Y_i$:
@@ -778,22 +1084,58 @@ These conditions are actually sufficient to produce a unique connection on $(M, 
   Hmm.
 ], label: <thm-Levi-civita>)
 
-Here is another definition that I needed to include somewhere: On a Riemannian manifold there
-is a canonical way to take _gradients_:
+We can also consider connections and metrics on Lie groups. In general we will require some
+more structure than before.
 
-#definition("Riemannian gradient", [
-  Let $(M, g)$ be a Riemannian manifold, and let $h : M --> RR$. The _Riemannian gradient_ of
-  $h$ is defined to be the unique vector field $"grad" h in frak(X)(M)$ such that
+#definition("Left-invariant metric", [
+  A Riemannian metric $d$ on a Lie group $G$ is called _left invariant_ if for any $g, h in G$,
+  $v, w in T_x G$, we have 
   $
-    g("grad" h (q), v) = d h_q (v)
+    d_x (v, w) = d_(g x) ( (d L_g)_x v, (d L_g)_x v).
   $
-  for all $v in T_p Q$.
 ])
 
-#remark([
-  The existence and uniqueness of the Riemannian gradient follows from the Riesz Representation
-  theorem. It is a very nice theorem.
+We shall note that any inner product $chevron dot, dot chevron.r$ on the Lie algebra $frak(g)$
+uniquely determines a left-invariant metric on $G$ via left translation, i.e. by setting
+$
+  d_g (v, w) = chevron (d L_(g^(-1)))_g v, (d L_(g^(-1)))_g w chevron.r.
+$
+
+#definition("Left-invariant connection", [
+  An affine connection $nabla$ on a Lie group $G$ is _left invariant_ if 
+  $
+    L_g^* (nabla_X Y) = nabla_(L_g^* X) L_g^* Y
+  $
+  for all $X, Y in frak(X)(G)$. On elements this says that for any $g, h in G$,
+  $
+    (nabla_X Y)_(g h) = nabla_X_g Y_g
+  $
+  Not sure if this is actually correct?..
 ])
+
+Like with metrics, connections can be created from structure on the Lie algebra: Given a 
+bilinear form $B : frak(g) times frak(g) --> frak(g)$, there is a unique left-invariant
+affine connection $nabla$ satisfying $nabla_xi_L (eta_L) = (B(xi, eta))_L$.
+
+The Levi-Civita connection induced by some inner product $chevron dot, dot chevron.r$ on 
+$frak(g)$ has a nice explicit description:
+
+#proposition([
+  Let $I$ be an inner product on $frak(g)$, and $d$ the 
+  left-invariant metric induced by it. The Levi-Civita connection $nabla$ induced 
+  by $d$ is left invariant, and the restriction of $nabla$ to a bilinear map 
+  $frak(g) times frak(g) --> frak(g)$, denoted $nabla$ (I guess? Kinda ass) is then
+  given by 
+  $
+    nabla_xi eta = 
+    1/2 [xi, eta] - 1/2 I^sharp ("ad"^*_xi I^flat (eta) + "ad"^*_eta I^flat (xi)).
+  $
+], [
+
+], label:<prop-closed-form-connection>)
+
+
+#pagebreak()
 
 //== Semialgebraic optimization theory
 //
@@ -928,76 +1270,7 @@ is a canonical way to take _gradients_:
 //  #set enum(numbering: "1).") 
 //], [])
 
-== Control Barrier Functions in the classical setting
-
-Control barrier functions are a concept from control theory created to ensure the safety of 
-a (linear or nonlinear) control system. We will introduce the basic notions before we 
-generalize them.
-
-For this section we will consider a system 
-
-$
-  dot(x) = Phi(x, u),
-$<eq_nonlin_system>
-
-where $Phi : RR^n times RR^m --> RR^n$ is locally Lipschitz. Suppose we have some 
-(usually stabilizing) controller $k : RR^n --> RR^m$. Then the state feedback $u = k(x)$ 
-makes the system stable. Suppose $S subset RR^n$ is a subset of states that we declare
-to be the _safe set_. In order to ensure that our controller $k$ is actually safe, we need 
-to guarantee that any solution trajectories never leave $S$. Hence, consider a function 
-$h : RR^n --> RR$ and the set 
-$
-  C = {x in RR^n | h(x) >= 0}.
-$
-We would like $C$ to be a subset of $S$, and to be able to find a controller $k$ that 
-renders $C$ forward invariant. In that case, $C$ is a certified safe operating region. A
-sufficient condition to ensure that this happens, is that $h$ is a _control barrier function_.
-
-#definition("Control barrier function", [
-  A continuously differentiable function $h: RR^n --> RR$ is a _control barrier function_ (CBF)
-  for the system @eq_nonlin_system if there is a function 
-  #footnote[$Kappa^oo$ is the set of continuous functions $alpha : RR --> RR$ that are strictly
-  increasing and satisfy $alpha(0) = 0$, and 
-  $lim_(r -> plus.minus oo) alpha(r) = plus.minus oo$.] $alpha in Kappa^oo$ such that for all
-  $x in C$ (as defined above),
-
-  $
-    sup_(u in RR^m) (partial h) / (partial x) Phi(x, u) > -alpha(h(x)).
-  $
-])
-
-As we suggested above, $h$ being a control barrier function means that we can find a controller
-$k$ that will render $C$ forward invariant.
-
-#proposition([
-  Let $h : RR^n --> RR$ be a CBF. Then the set 
-  $
-    C = {x in RR^n | h(x) >= 0}
-  $
-  is positive invariant under some input $u = k(x)$.
-], [
-  ??
-])
-
-The question then becomes: How does one find the safe input $u = k(x)$ given a control barrier
-function $h$? For a completely general system, no method is known. However, if the system is
-control-affine, i.e. of the form $Phi(x, u) = f(x) + G(x)u$, with $f : RR^n --> RR^n$ and
-$G : RR^n --> RR^(n times m)$, then the input can be found by solving a quadratic program.
-
-#namedproposition("CBF-QP", [
-  Let $k_d$ be some stabilizing controller, $h$ a CBF. Then the controller 
-
-  $
-    k_(Q P) = arg min_(u in RR^n) norm(u - k_d (x))^2, \
-    "s.t." (partial h) / (partial x) f(x) + (partial h) / (partial x) G(x) u >= -alpha(h(x))
-  $
-
-  renders $C$ forward invariant.
-], [
-  I have no idea how to prove it...
-], label: <prop-CBF-QP>)
-
-== Geometric mechanics
+= Geometric mechanics
 
 This section will introduce various notions from geometric mechanics that we will
 be using later. This section is based on @geometric_control_mechanical_systems.
@@ -1009,7 +1282,7 @@ in three dimensions here: Two dimensional systems just occur as a special case w
 nothing happens in the third axis. Higher-dimensional systems are irrelevant for practical
 purposes.
 
-=== Rigidbody mechanics
+== Rigidbody mechanics
 
 #definition("Reference frame", [
   A _reference frame_ is an element F = $(Sigma, O) in "SO"(3) times RR^3$. 
@@ -1105,7 +1378,7 @@ mechanics, the geometric perspective describes the system in quite an elegant wa
   for two joints we obtain the well-known torus $T^2$.
 ])
 
-=== Kinetic energy and the Euler-Lagrance equations
+== Kinetic energy and the Euler-Lagrance equations
 
 As we all know from Lagrangian mechanics, the time evolution of a mechanical system is given
 by solving the Euler-Lagrange equations, which in turn find the stationary points of the 
@@ -1156,7 +1429,7 @@ Another important feature of rigidbodies is their inertia tensor.
   $
     I_(chi_0) (v) = integral_B (chi - chi_0) times (v times (chi - chi_0)) d mu.
   $
-])
+], label: <def-inertia-tensor>)
 
 This yields a positive definite, symmetric matrix for the standard inner product on $RR^3$.
 We'll often denote the inertia tensor about the center of mass by $I_c$.
@@ -1245,25 +1518,176 @@ Euler-Lagrange equations:
 
 ])
 
-Now we are ready to state the Euler-Lagrange equations?
+We can be a bit more sophisticated if we choose our configuration space to be a Lie group.
 
-=== Example: Satellite in 3D space
+#definition("SMCS on a Lie group", [
+  A _SMCS on a Lie group_ is a 4-tuple $(G, I, {f^1, ..., f^m}, U)$, where 
+  #set enum(numbering: "i)")
+  + $G$ is an $n$-dimensional Lie group defining the configuration space,
+  + $I$ is an inner product on the Lie algebra $frak(g)$, defining the kinetic energy
+    metric via left translation,
+  + ${f^1, ..., f^m}$ is a set of covectors in $frak(g)^*$, defining a collection of 
+    left-invariant control forces,
+  + $U subset RR^m$ is the control set.
+])
+
+A _simpe mechanical system_ on $G$ is just a pair $(G, I)$. This allows us to define the 
+body velocity in a nice way:
+
+#definition("Body velocity", [
+  Let $gamma : I --> G$ be a differentiable curve. The _body velocity_ of $gamma$ is the 
+  curve $v : I --> frak(g)$ defined by $t |-> (d L_(gamma(t)^(-1)))_(gamma(t)) gamma'(t)$.
+])
+
+Now the Euler-Lagrange equations can be stated in a new way:
+
+#theorem("Euler-Poincaré equations", [
+  Consider an SMCS on a Lie group $(G, I, {f^1, ..., f^m}, U)$. Assume the control inputs
+  (what does this mean?) $u^a : I --> RR$ are locally integrable. The locally absolutely 
+  differentiable curve $gamma : I --> G$ satisfies the governing equations
+  $
+    nabla_(gamma'(t)) gamma'(t) = 
+    sum_(a = 1)^m G_I^sharp ((d^* L_(gamma(t)^(-1)))_(gamma(t)) (f^a) )
+  $
+  iff. there are locally absolutely continuous $v : I --> frak(g)$ such that
+  $
+    gamma'(t) = (d L_(gamma(t)))_e v(t), \
+    v'(t) - I^sharp ("ad"^*_(v(t)) I^flat (v(t))) = sum_(a = 1)^m u_a (t) I^sharp (f^a).
+  $
+], [
+  Literally what the fuck
+])
+
+The connection is in this case the Levi-Civita connection that comes from the kinetic energy 
+metric, which again comes from the inner product on $frak(g)$.
+
+This needs some more motivation and clarification...
+
+== Example: The satellite
 
 We use the model of a free rigidbody with a fixed centerpoint.
 
-It reduces to the equation 
+To view it as a simple mechanical system, we begin with the configuration space, which we 
+remember is $G = "SO"(3)$. Then the Lie algebra $frak(g)$ is just $frak("so")(3)$, the 
+Lie algebra of skew-symmetric matrices with matrix commutator as Lie bracket. 
+
+We need to obtain an inner product on $frak("so")(3)$. To achieve this, we recall
+the inertia tensor from  @def-inertia-tensor, and (under the identification 
+$frak("so")(3) tilde.equiv RR^3$), choose the inner product 
+
+$
+  chevron omega, eta chevron.r = omega^T [I] eta
+$
+
+TODO: Show that if the rigidbody has principal axes aligned with the body reference frame
+axes. Then the matrix representation looks like 
+
+$
+  [I] = [I^flat] = mat(J_1, 0, 0; 0, J_2, 0; 0, 0, J_3).
+$
+(It's not entirely clear why the $flat$ map looks like this, but then again we haven't even 
+defined this map yet...)
+
+Some "Straight forward" computations show that the restricted Levi-Civita connection to 
+$frak(g)$ is (as in @prop-closed-form-connection)
+
+$
+  (nabla_hat(v) hat(w))^or = 1/2 v times w + 1 / 2 [I]^(-1) (v times [I]w + w times [I]v).
+$
+
+The kinematic equation for the trajectory $t |-> R(t)$ is 
 
 $
   dot(R)(t) = R(t) hat(Omega)(t),
 $
 
-and then we can simulate this.
+where $t |-> Omega(t)$ is the body angular velocity. The Euler-Poincaré equations describing
+the trajectory are 
 
-=== 2nd example illustrating holonomy?
+$
+  dot(Omega)(t) + [I]^(-1) (Omega(t) times [I] Omega(t)) = [I]^(-1) tau(t).
+$
+
+We need to flesh this out more!
+
+Let us simulate this in python. 
+
+Simulation pretty much done!!
 
 #pagebreak()
 
-= Theory <sec-theory>
+= Control Barrier Functions in the classical setting
+
+Control barrier functions are a concept from control theory created to ensure the safety of 
+a (linear or nonlinear) control system. We will introduce the basic notions before we 
+generalize them.
+
+For this section we will consider a system 
+
+$
+  dot(x) = Phi(x, u),
+$<eq_nonlin_system>
+
+where $Phi : RR^n times RR^m --> RR^n$ is locally Lipschitz. Suppose we have some 
+(usually stabilizing) controller $k : RR^n --> RR^m$. Then the state feedback $u = k(x)$ 
+makes the system stable. Suppose $S subset RR^n$ is a subset of states that we declare
+to be the _safe set_. In order to ensure that our controller $k$ is actually safe, we need 
+to guarantee that any solution trajectories never leave $S$. Hence, consider a function 
+$h : RR^n --> RR$ and the set 
+$
+  C = {x in RR^n | h(x) >= 0}.
+$
+We would like $C$ to be a subset of $S$, and to be able to find a controller $k$ that 
+renders $C$ forward invariant. In that case, $C$ is a certified safe operating region. A
+sufficient condition to ensure that this happens, is that $h$ is a _control barrier function_.
+
+#definition("Control barrier function", [
+  A continuously differentiable function $h: RR^n --> RR$ is a _control barrier function_ (CBF)
+  for the system @eq_nonlin_system if there is a function 
+  #footnote[$Kappa^oo$ is the set of continuous functions $alpha : RR --> RR$ that are strictly
+  increasing and satisfy $alpha(0) = 0$, and 
+  $lim_(r -> plus.minus oo) alpha(r) = plus.minus oo$.] $alpha in Kappa^oo$ such that for all
+  $x in C$ (as defined above),
+
+  $
+    sup_(u in RR^m) (partial h) / (partial x) Phi(x, u) > -alpha(h(x)).
+  $
+])
+
+As we suggested above, $h$ being a control barrier function means that we can find a controller
+$k$ that will render $C$ forward invariant.
+
+#proposition([
+  Let $h : RR^n --> RR$ be a CBF. Then the set 
+  $
+    C = {x in RR^n | h(x) >= 0}
+  $
+  is positive invariant under some input $u = k(x)$.
+], [
+  ??
+])
+
+The question then becomes: How does one find the safe input $u = k(x)$ given a control barrier
+function $h$? For a completely general system, no method is known. However, if the system is
+control-affine, i.e. of the form $Phi(x, u) = f(x) + G(x)u$, with $f : RR^n --> RR^n$ and
+$G : RR^n --> RR^(n times m)$, then the input can be found by solving a quadratic program.
+
+#namedproposition("CBF-QP", [
+  Let $k_d$ be some stabilizing controller, $h$ a CBF. Then the controller 
+
+  $
+    k_(Q P) = arg min_(u in RR^n) norm(u - k_d (x))^2, \
+    "s.t." (partial h) / (partial x) f(x) + (partial h) / (partial x) G(x) u >= -alpha(h(x))
+  $
+
+  renders $C$ forward invariant.
+], [
+  I have no idea how to prove it...
+], label: <prop-CBF-QP>)
+
+#pagebreak()
+
+= Geometric CBF theory <sec-theory>
 
 Some introduction
 
@@ -1944,13 +2368,13 @@ forward invariant.
   $t in I_(>= 0)(dot(q)_0)$.
 ], [])
 
-#pagebreak()
 
-= Simulation <sec-simulation>
+== Simulation <sec-simulation>
 
-As a simple example, we consider a satellite modelled as a rotating rigid body on 
-$"SO"(3)$. We assume that the rigidbody has inertia tensor $J = "diag"(J_1, J_2, J_3)$ with
-$J_1 = J_2$, and is actuated about the $e_1$ and $e_2$ body-fixed axes.
+We will continue the simulation example of the satellite as free rigidbody in 3D space,
+now with some control inputs and safety constraints.
+
+We may need to do a little bit of gluing to get from SMCS on Lie group to SMCS...
 
 #pagebreak()
 
