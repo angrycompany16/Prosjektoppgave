@@ -3,9 +3,11 @@
 #set document(
   title: [Geometric mechanics and control barrier functions]
 )
+#set text(size: 11pt)  // match your main doc
 
 #show: setup
 #show math.equation.where(block: false): box
+
 
 #align(center + horizon,
     title()
@@ -94,23 +96,12 @@ thesis can also be adapted to a $C^k$-setting without much issue.
 If $A supset B$ is a subset, we will denote the set difference by either $A backslash B$ or
 $A - B$, both meaning ${a in A | a in.not B}$.
 
+All our manifolds will be real, which also means that unless explicitly stated otherwise,
+any vector spaces will be taken over $RR$.
+
 #pagebreak()
 
 #set math.equation(numbering: "(1.1)")
-
-/*
-
-figure list:
-Alexwright at English Wikipedia, Public domain, via Wikimedia Commons
-
-
-
-
-
-
-
-
-*/
 
 = Preliminaries of differential geometry <sec-prelims>
 
@@ -260,6 +251,21 @@ it is an easy exercise to show that smoothness implies continuity, as one should
 
 It is also easy to see that for open subsets $U, V subset RR^n$, this just recovers the 
 usual definition of smoothness.
+
+When working with control theory, it is often useful to have a notion of Lipschitz
+continuity. As it turns out, this is not possible on a smooth manifold without further
+structure. However, as manifolds are locally Euclidean, we can transfer the notion of local
+Lipschitz continuity to a smooth manifold with almost no effort.
+
+#definition("Local Lipschitz continuity", [
+  A map $f : M --> N$ of smooth manifolds is _locally Lipschitz_ if it is continuous, and
+  for every $p in M$ there are charts $(U, phi)$ containing $p$ and $(V, psi)$ containing
+  $f(p)$ with $f(U) subset V$, and the composition
+  $
+    psi compose f compose phi^(-1) : RR^n --> RR^m
+  $
+  a locally Lipschitz continuous map.
+])
 
 == Tangent and cotangent spaces
 
@@ -525,6 +531,11 @@ Given a map of manifolds, there is a very natural way to "pull back" a vector fi
   of $X$, denoted $F^* X$ is a vector field on $M$ defined by 
   $(F^* X)_q = X_(F(q))$ for $q in M$.
 ])
+
+Taking sections of the cotangent bundle $T^* M$, we get a _covector field_. There is
+a natural pairing $chevron omega ; X chevron.r = omega(X)$ for a covector field $omega$ and
+a vector field $X$, defined at $p in M$ by $chevron omega ; X chevron.r_p = w_p (X_p)$. In
+other words $chevron omega ; X chevron.r in C^oo (M)$.
 
 Now that we have discussed vector fields, let us return to @eqn-basic-diff-eq. We will adjust 
 our idea of what a solution is: Rather than viewing solutions as functions, we will think
@@ -827,6 +838,20 @@ It is sometimes possible to compute the Lie algebra explicitly. For instance, as
 suggested, the Lie algebra of $"SO"(3)$ is $frak("so")(3)$, the space of skew-symmetric 
 $3 times 3$-matrices, and the Lie algebra of $"SE"(3)$ is $frak("se")(3)$.
 
+#definition("Adjoint, again", [
+  Let $G$ be a Lie group, and define the _conjugation map_ by $I_g : G --> G$ via
+  $I_g (h) = g h g^(-1)$. This is a group isomorphism that fixes $e in G$, and hence the
+  $(d I_g)_e$ is a Lie algebra automorphism $T_e G --> T_e G$. Since $frak(g) = T_e G$, this 
+  gives a Lie algebra automorphism of $frak(g)$, also referred to as the _adjoint_, and 
+  denoted $"Ad"_g$. 
+])
+
+The notation is easy to confuse, but unfortunately standard. In an attempt to illustrate
+the difference between big Ad and little ad, we recall that for $frak("so")(3)$, the
+little ad was given by $"ad"_y (x) = hat(y)x = y times x$. The big Ad is given by 
+$"Ad"_R (y) = R hat(y) R^T$, for $R in "SO"(3)$ and $y in RR^3 tilde.equiv frak("so")(3)$.
+Similar formulas hold for $"SE"(3)$.
+
 == Fibered manifolds and bundles
 
 Bundles are objects that can be thought of as one manifold sitting "on top of" another. 
@@ -1081,8 +1106,19 @@ These conditions are actually sufficient to produce a unique connection on $(M, 
   that is symmetric and compatible with $g$. This is called the _Levi-Civita connection_ of 
   $g$.
 ], [
-  Hmm.
+  See @leeriem, Theorem 5.10.
 ], label: <thm-Levi-civita>)
+
+Here is an important property of metric connections.
+
+#theorem("Property of metric connections", [
+  If $(M, g)$ is a Riemannian manifold and $nabla$ a connection on $T M$, then 
+  $
+    d/(d t) g(X, Y) = chevron D_t X, Y chevron.r + chevron X, D_t Y chevron.r.
+  $
+], [
+  See @leeriem, proposition 5.5.
+], label: <thm-metric-connection-property>)
 
 We can also consider connections and metrics on Lie groups. In general we will require some
 more structure than before.
@@ -1117,23 +1153,198 @@ Like with metrics, connections can be created from structure on the Lie algebra:
 bilinear form $B : frak(g) times frak(g) --> frak(g)$, there is a unique left-invariant
 affine connection $nabla$ satisfying $nabla_xi_L (eta_L) = (B(xi, eta))_L$.
 
-The Levi-Civita connection induced by some inner product $chevron dot, dot chevron.r$ on 
-$frak(g)$ has a nice explicit description:
+The Levi-Civita connection induced by some inner product $I = chevron dot, dot chevron.r$ on 
+$frak(g)$ has an explicit description. To be clear, here the musical isomorphism notation
+$I^flat$ denotes the map $frak(g) --> frak(g^*)$ obtained by taking 
+$I^flat (xi) = chevron xi, dash chevron.r$. The map $I^sharp$ is the inverse map.
 
 #proposition([
   Let $I$ be an inner product on $frak(g)$, and $d$ the 
   left-invariant metric induced by it. The Levi-Civita connection $nabla$ induced 
   by $d$ is left invariant, and the restriction of $nabla$ to a bilinear map 
-  $frak(g) times frak(g) --> frak(g)$, denoted $nabla$ (I guess? Kinda ass) is then
+  $frak(g) times frak(g) --> frak(g)$, denoted $nabla^(frak(g))$ is then
   given by 
   $
-    nabla_xi eta = 
+    nabla^frak(g)_xi eta = 
     1/2 [xi, eta] - 1/2 I^sharp ("ad"^*_xi I^flat (eta) + "ad"^*_eta I^flat (xi)).
   $
 ], [
-
+  See @geometric_control_mechanical_systems, Theorem 5.40, part (iii). Note that the notation
+  used is a little different.
 ], label:<prop-closed-form-connection>)
 
+It is possible to take covariant derivatives along curves. Let $gamma : I --> M$ be a curve.
+The set (vector space) of _vector fields along $gamma$_, denoted $frak(X)(gamma)$, is 
+defined as 
+$frak(X)(gamma) = {"smooth maps " V : I --> T M | V(t) in T_gamma(t) M "for all" t in  I}$.
+We say that $V in frak(X)(gamma)$ is _extendible_ if there is a vector field $tilde(V)$ 
+such that $V(t) = tilde(V)_gamma(t)$. 
+
+#theorem("Covariant derivative along a curve", [
+  Let $nabla$ be a connection in $T M$. For each smooth curve $gamma : I --> M$, the 
+  connection determines a unique operator 
+  $
+    D_t : frak(X)(gamma) --> frak(X)(gamma), 
+  $
+  with the following properties.
+  #set enum(numbering: "i)")
+  + $D_t (a V + b W) = a D_t V + b D_t W$ for $a, b in RR$,
+  + $D_t (f V) = f' V + f D_t V$, for $f in C^oo (I)$,
+  + If $V in frak(X)(gamma)$ is extendible, then for any extension $tilde(V)$ of $V$,
+    $
+      D_t V(t) = (nabla_(tilde(V)) tilde(V)) (gamma(t)).
+    $
+], [
+  See @leeriem, Theorem 4.24
+])
+
+We'll often write $nabla_(gamma'(t))X = D_t X(gamma(dash))$ as a shorthand.
+
+== Tensors and tensor fields
+
+This section serves only to give a brief introduction to tensors. Later on we will encounter
+the _covariant derivative of a tensor field_, which is why we need this definition.
+A more thorough, but still readable introduction to tensor products can be found 
+in @lin_alg_done_right. 
+
+The motivation for a tensor field is something like the the mechanical stress in some 
+object. Unlike a value represented by a vector field, the stress requires two vectors to
+represent it. This is achieved through the use of tensor products and tensor product bundles.
+
+#figure(
+  image("images/Tensor_field.png", width: 100%),
+  caption: [A scalar field, a vector field and a tensor field. 
+  #link("https://commons.wikimedia.org/wiki/File:Tensor_field.png", [BagLuke]),
+  CC0, via Wikimedia Commons]
+)
+
+The most concise way to define a tensor product is through a so-called "universal property".
+Working from this, we will give more concrete properties and examples.
+
+#definition("Tensor product", [
+  Let $U, V$ be vector spaces. The _tensor product_, denoted $U times.o V$, is a vector space
+  together with a bilinear map $ (dash) times.o (dash) : U times V --> U times.o V$ 
+  (also denoted $m$) satisfying 
+  the following property: For any bilinear map $phi : U times V --> W$ of vector spaces,
+  there is a unique linear map $psi : U times.o V --> W$ such that $psi compose m = phi$. 
+  This can be illustrated in the following _commutative diagram_:
+  
+  #align(center, 
+    image("diagrams/2.svg")
+  )
+])
+
+There are many useful properties of tensor products. We'll start by noting that
+the tensor product always exists and is unique up to unique isomorphism (note that we
+don't actually know this immediately). 
+
+If $(u, v) in U times V$ is an element, we denote the image in $U times.o V$ by $u times.o v$.
+A very useful fact is that any vector in $U times.o V$ can be written as a sum 
+$sum_i u_i times.o v_i$. These are usually called _elementary tensors_. Using this we can
+often reduce proofs to only considering elementary tensors. If there are bases 
+${e_1, ..., e_n}$ and ${f_1, ..., f_m}$ of the vector spaces $U$ and $V$, a basis for 
+$U times.o V$ is given by ${e_i times.o f_j}_(i = 0, ..., n, j = 0, ..., m)$. This 
+immediately also implies that the dimension of the tensor product is 
+$dim U times.o V = (dim U)(dim V)$. 
+
+Some other useful properties:
+
+- (Associativity) $U times.o (V times.o W) tilde.equiv (U times.o V) times.o W$
+- (Commutativity) $U times.o V tilde.equiv V times.o U$
+
+If we have linear maps $f : U --> V$ and $g : W --> Z$, we get a unique map 
+$f times.o g : U times.o W --> V times.o Z$, which is defined on elementary tensors by
+$(f times.o g)(u times.o v) = f(u) times.o g(v)$.
+
+This basically means that we can think of the tensor product as some algebraic operation that
+is commutative, associative, and bilinear. Finally, let us denote the _$n$-th tensor power_
+by $underbrace(V times.o ... times.o V, n "times") = V^(times.o n)$. 
+
+A vector bundle is just a bunch of vector spaces stitched together in a smooth way. It makes
+sense that we should be able to take the tensor product fiberwise and obtain a new
+bundle.
+
+#definition("Tensor product bundle", [
+  Let $pi : E --> B$ and $pi' : E' --> B$ be two vector bundles over the same base $B$.
+  The _tensor product bundle_ is a new vector bundle $E times.o E' --> B$ such that the
+  fibers are $(E times.o E')_p = E_p times.o E'_p$.
+])
+
+For our purposes, it is sufficient to view the tensor product bundle as 
+$product.co_(p in B) E_p times.o E'_p$. This is actually correct on the level of sets, and
+makes the discussion clearer. We naturally also have the tensor power bundle $E^(times.o n)$.
+
+This finally allows us to discuss tensor fields. 
+
+#definition("Tensor field", [
+  An _$(i, j)$-tensor field_ is a section $s$ of the bundle 
+  $(T M)^(times.o i) times.o (T^* M)^(times.o j)$. In other words, it is a smooth assignment
+  of each $p in B$ to a point $s(p) in (T_p M)^(times.o i) times.o (T_p^* M)^(times.o j)$.
+])
+
+We'll from now on denote the bundle $(T M)^(times.o i) times.o (T^* M)^(times.o j)$ by
+$T^((i, j)) T M$. 
+
+In order to make tensor fields easier to work with, we must make some essential 
+identifications. First, vector bundle maps $A : T Q --> T Q$ correspond to
+$C^oo (M)$-bilinear forms $frak(X)(Q) times Omega(Q) --> C^oo (M)$.
+To see this, first we note that there are isomorphisms
+$
+  &V times.o V^* --> "Hom"(V, V) \
+  &v times.o alpha stretch(|->, size: #200%) [w |-> alpha(w)v]
+$
+
+and 
+$
+  &V times.o V^* --> {"Bilinear maps " V^* times V --> RR} \
+  &v times.o alpha stretch(|->, size: #200%) [(beta, w) |-> beta(v)alpha(w)]
+$
+
+Then let $A : T Q --> T Q$, and let $X in frak(X)(Q)$, $omega in Omega(Q)$. Then we can
+define $A(omega, X)(p) = A_p (omega_p, X_p)$. If $A_p$ comes from the pair 
+$v times.o alpha in T_p M times.o T_p^* M$, then we can write
+$
+  A_p (omega_p, X_p) = omega_p (v) alpha(X_p) = omega_p (v alpha(X_p)) = omega_p (A_p (X_p)).
+$
+
+Stitching these together we get $A : frak(X)(Q) times Omega(Q) --> C^oo (M)$, with the 
+identity $A (omega, X) = chevron omega ; A compose X chevron.r$.
+
+The most important
+property of tensor fields is that they interact nicely with covariant derivatives.
+
+#definition("Covariant derivative of tensor fields", [
+  Any connection $nabla$ on $T M$ defines a unique connection, also denoted $nabla$, on the 
+  tensor bundle 
+  $T^((i, j)) T M$. The covariant derivative of an $(i, j)$-tensor field $F$ with respect
+  to a vector field $X$ is just the covariant derivative $nabla_X (F)$ under this new
+  connection.
+])
+
+The existence, uniqueness and some characterizing properties of this connection are explained
+in @leeriem, proposition 4.15. 
+
+We will note down the necessary properties here, as we shall need them later:
+
+#namedproposition("Properties of covariant derivatives of tensor fields", [
+  Let $M$ be a Riemannian manifold, with $nabla$ a connection on $M$. The tensor bundle 
+  connection satisfies the following properties:
+  
+  + In $T^((0, 0)) M = M times RR$, $nabla$ is given by ordinary derivation: 
+    $nabla_X (f) = X(f)$ (the sections of $M times RR$ are just the maps in $C^oo (M)$).
+  + For the pairing $chevron omega; Y chevron.r = omega(Y)$ between a covector field and a 
+    vector field, we have the product rule
+    $
+      nabla_X chevron omega; Y chevron.r = chevron nabla_X omega, Y chevron.r + chevron omega,
+      nabla_X Y chevron.r.
+    $
+  + For $F in T^((1, 1))T M$, covector field $omega$ and vector field $Y$, we have the identity
+    $
+      nabla_X (F)(omega, Y) = X(F(omega, Y)) - F(nabla_X omega, Y) - F(omega, nabla_X Y).
+    $
+], [
+  @leeriem, proposition 4.15.
+], label: <cov-derivative-properties>)
 
 #pagebreak()
 
@@ -1484,12 +1695,12 @@ to this tangent vector (call it $v_0$) the number $T(0)$, which is the kinetic e
 rigidbody $(B_i, mu_i)$ under the motion $gamma_i$. For any tangent vector $v$ we can find a 
 differentiable curve starting with $v$ as its velocity, and hence we can repeat this 
 procedure to get a map $T_i : T Q --> RR$. This map represents the kinetic energy of the 
-$i$-th rigidbody. Importantly, this can be represented as a positive semidefinite $(0, 2)$-
-tensor field (really gotta find out what that means...), written 
+$i$-th rigidbody. This can be represented as a positive semidefinite $(0, 2)$-
+tensor field, written 
 $
   T_i (v) = 1 / 2 B_i (v, v).
 $
-Summing these gives the _kinetic energy metric_.
+Summing these gives the _kinetic energy metric_. 
 
 #definition("Kinetic energy metric", [
   The _kinetic energy metric_ on $Q$ is $g = B_1 + ... + B_n$.
@@ -1679,7 +1890,7 @@ $G : RR^n --> RR^(n times m)$, then the input can be found by solving a quadrati
     k_(Q P) = arg min_(u in RR^n) norm(u - k_d (x))^2, \
     "s.t." (partial h) / (partial x) f(x) + (partial h) / (partial x) G(x) u >= -alpha(h(x))
   $
-
+  
   renders $C$ forward invariant.
 ], [
   I have no idea how to prove it...
@@ -1710,15 +1921,11 @@ setting.
 #remark([
   For readers familiar with the notion of a _commutative diagram_, the condition 
   $pi_(T M) compose Phi = pi$ can be expressed as the commutativity of the following
-  diagram:T
+  diagram:
 
-
-//  #align(center, 
-//    diagram(cell-size: 15mm, $
-//      U edge(Phi, ->) edge("d", pi, ->) & T M edge("dl", pi_(T M), ->, label-side: #left) \
-//      M 
-//    $)
-//  )
+  #align(center, 
+    image("diagrams/1.svg")
+  )
 ])
 
 Given a nonlinear control system as above we write the _equations of motion_ as 
@@ -1732,12 +1939,6 @@ space of possible inputs at a given point $p$ in the state space. In many cases 
 just be a vector space, and the bundle $pi : U --> M$ a vector bundle. However, note that
 a priori this bundle is nontrivial. Hence we cannot necessarily separate the input and the 
 state.
-
-To make this model more concrete, we consider a few examples.
-
-#example("Car", [
-  Take example 1.29 from @control_geometric_viewpoint.
-])
 
 #example("A classical nonlinear control system", [
   Consider a standard Euclidean nonlinear control system defined by 
@@ -1966,8 +2167,6 @@ global analytic solution exists for this problem, which we will now describe.
   is a CBF for $Sigma$ on $cal(D) supset cal(C)$, and $alpha in Kappa_oo$, then for each
   $p in cal(D)$, the unique solution to the CBF-QP @problem-CBF-QP is given by:
 
-  OOps: Need to define Riemannian gradient!!
-  Also need to define adjoint!!!
   $
     kappa_("QP")(p) = kappa(p) + lambda_"QP" (a(p), b(p)) G_p^* nabla h_p,
   $
@@ -2171,8 +2370,9 @@ Euler-Lagrange equations in $RR^n$ to the Riemannian setting.
 Recalling that a codistribution is just a subbundle of $T^* Q$, we see that
 this definition is nothing but a special case of the nonlinear system from 
 @def-nonlinear-control-system,
-where the bundle $pi : U --> M$ is just $T Q --> Q$. (Actually, this needs some closer
-inspection. How are these connected?)
+where the bundle $pi : U --> M$ is just the restriction of $T^* Q --> Q$ to $cal(F)$. The
+dynamics should be a map $Phi : cal(F) --> T M$, and for this map we take the 
+musical isomorphism $sharp : T_p^*M = cal(F)_p --> T_p M$.
 
 #definition("Control Force", [
   A _control force_ for an SMCS $Sigma$ is a map $F : T Q --> cal(F)$ for which 
@@ -2181,7 +2381,7 @@ inspection. How are these connected?)
 
 We would like to write down the equations of motion for a SMCS. This requires us to use the
 _Levi-Civita connection_ from @thm-Levi-civita, denoted by $nabla$. For a curve 
-$gamma : I --> Q$ in the configuration manifold, $nabla_dot(q) dot(q)$ is the _geometric
+$q : I --> Q$ in the configuration manifold, $nabla_dot(q) dot(q)$ is the _geometric
 acceleration_ of $q$, valued in $T Q$. In terms of $nabla$, the equations of motion are
 written as 
 
@@ -2189,10 +2389,26 @@ $
   nabla_dot(q) dot(q) = -"grad" V_q + (F(dot(q)))^sharp.
 $<eqn-SMCS-eqns-of-motion>
 
-Here $(dot)^sharp$ denotes the _tangent-cotangent isomorphism_, $chevron.l omega_q, v_q
-chevron.r = chevron.l omega_q ; v_q chevron.r$ for $v_q in T Q, omega_q in T^* Q$.
+Let us explain what this means. $nabla_dot(q) dot(q)$ is shorthand for the covariant derivative
+along the curve $q$, i.e. $nabla_dot(q) dot(q) = D_t dot(q)$. Note that since 
+$dot(q) : T I tilde.equiv RR times I --> T M$, it is equivalent to a map $I --> T M$, in other 
+words an element of $frak(X)(q)$.
 
-[Task: Show that this reduces to the Euler-Lagrange equations in Euclidean space].
+Also, $"grad" V_q$ denotes the Riemannian gradient evaluated along $q(t)$, i.e.
+$("grad" V_q)(t) = ("grad" V)(q(t))$. The last term, $(F(dot(q)))^sharp$ is evaluted
+at $t in I$ by taking $(F_q(t) (dot(q)(t)))^sharp in T Q$. Hence the equality describes a 
+smooth map $I --> T M$, and the left hand side shows that it is in $frak(X)(q)$. 
+
+If the control force $F$ is locally Lipschitz, @eqn-SMCS-eqns-of-motion lifts
+to a vector field $X_F in frak(X)(T Q)$, i.e. the vector field $X_F$ exists, and  
+solution curves $q$ satisfying @eqn-SMCS-eqns-of-motion are exactly the integral curves
+of $X_F$. Hence, for all $v_q in T Q$ there is a unique maximal integral curve 
+$dot(q) : I(v_q) --> T Q$ with $dot(q)(0) = v_q$.
+
+It can be shown that @eqn-SMCS-eqns-of-motion determines a control-affine system with state
+manifold $T Q$. However, working with this is not so convenient, as it involves computations
+on the higher-order tangent bundle $T(T Q)$. Hence we will continue to work in the Levi-Civita
+formalism that we have now set up.
 
 #definition("(Un)actuated distribution", [
   Let $Sigma$ be an SMCS. The _unactuated distribution_ $U Q$ of $Sigma$ is the coannihilator
@@ -2219,11 +2435,34 @@ It is useful to understand the interaction between the covariant derivative and 
   map $A : T Q --> T Q$,
   $
     nabla_X (A compose Y) = A compose nabla_X Y + (nabla_X A) compose Y,
-  $
-  where the covariant derivative $nabla_X A$ is computed as a tensor field.
+  $<eqn-nabla-1-1-tensor-field>
+  where the covariant derivative $nabla_X A$ is computed as a (1, 1)-tensor field.
 ], [
-  This requires tensor fields and hence is sort of incomprehensible...
-])
+  Let us recall that $(1, 1)$-tensor fields were identified with $C^oo (Q)$-bilinear maps
+  $frak(X)(Q) times Omega(Q) --> RR$, and write $A(X, omega)$ for this pairing.
+  Using @cov-derivative-properties we obtain 
+
+  $
+    (nabla_X A) (omega, Y) = X(A(omega, Y)) - A(nabla_X omega, Y) - A(omega, nabla_X Y).
+  $
+
+  Now we have $A(nabla_X omega, Y) = chevron nabla_X omega; A compose Y chevron.r$
+  and $A(omega, nabla_X Y) = chevron omega; A compose nabla_X Y chevron.r$. Moreover,
+  by @cov-derivative-properties again we have that 
+  $
+    X(A(omega, Y)) = nabla_X A(omega, Y) &= nabla_X chevron omega; A compose Y chevron.r \
+    &= chevron nabla_X omega, A compose Y chevron.r 
+    + chevron omega, nabla_X (A compose Y) chevron.r.
+  $
+  Using these substitutions, we see that we can reduce the equation to 
+  $
+    chevron omega; (nabla_X A) compose Y chevron.r 
+    = chevron omega; nabla_X (A compose Y) chevron.r 
+    - chevron omega; A compose nabla_X Y chevron.r.
+  $
+  Now if we note that this equation must hold for arbitrary $omega in Omega(Q)$, this directly 
+  implies @eqn-nabla-1-1-tensor-field.
+], label: <lem-cov-derivative-tensor-field>)
 
 == Backstepping construction
 
@@ -2326,22 +2565,38 @@ $d h_v_q Phi (v_q, F_q)$; in other words the CBF condition can be written as
 $sup_(F_q in cal(F)_q) dot(h)(v_q, F_q) > -alpha(h(v_q))$. As $dot(h) (v_q, F_q)$ and 
 $d h_v_q Phi (v_q, F_q)$ are equivalent, our CBF theory translates immediately.
 
-The next lemma establishes that $h$ is in fact a CBF. Haha, no it doesn't!
-
 #lemma([
   Let $Sigma$ be a SMCS and $kappa in frak(X)(Q)$. Consider the CBF candidate $h$ described 
   above. For any $v_q in T_q Q$ and $F_q in cal(F)_q$, we have
   $
     dot(h)(v_q, F_q) = d(h_0)_q (v_q) + epsilon chevron e_q^A, nabla_v_q kappa_q
     + "grad" V_q - (nabla_v_q pi_A)(e_q) chevron.r - epsilon F_q (e_q^A)
-  $
+  $<eqn-the-goal>
   where $e_q = v_q - kappa_q$ and $nabla_v_q pi_A$ is the covariant derivative of $pi_A$ as
   a (1, 1)-tensor field.
 ], [
   Let $dot(q) : I(v_q) --> T Q$ be the unique maximal solution to @eqn-SMCS-eqns-of-motion 
-  under a force controller $F$ with $F(v_q) = F_q$
-
-  ... More proof ...
+  under a control force $F$ with $F(v_q) = F_q$, such that $dot(q)(0) = v_q$. We have
+  by @thm-metric-connection-property and @lem-cov-derivative-tensor-field that 
+  $
+    d / (d t) 1/2 norm(e^A)^2 &= d / (d t) 1/2 chevron e^A, e^A chevron.r = \
+    &= chevron e^A, nabla_dot(q)(e^A) chevron.r = \
+    &= chevron e^A, (nabla_dot(q)e)^A + (nabla_dot(q) pi_A)(e) chevron.r.
+  $
+  Now apply linearity $(nabla_dot(q) e = nabla_dot(q) dot(q) - nabla_dot(q) kappa_q)$ to get
+  $
+    &= chevron e^A, (nabla_dot(q) pi_A)(e) - nabla_dot(q)kappa_q chevron.r + 
+    chevron e^A, nabla_dot(q) dot(q) chevron.r.
+  $
+  Finally, applying @eqn-SMCS-eqns-of-motion (the equations of motion) gives
+  $
+    &= chevron e^A, (nabla_dot(q) pi_A)(e) - nabla_dot(q)kappa_q - "grad" V_q chevron.r + 
+    chevron F(dot(q)); e^A chevron.r.
+  $
+  Since $dot(h)(v_q, F_q) = d / (d t)|_(t = 0) h(dot(q))$, @eqn-the-goal follows by 
+  substituting the above into 
+  $d / (d t)|_(t = 0) h(dot(q)) = 
+  (d(h_0)_q dot(q) - epsilon / 2 d / (d t) norm(e^A)^2)|_(t = 0)$.
 ])
 
 The next lemma establishes that $h$ is indeed a CBF, provided that the unactuated distribution
