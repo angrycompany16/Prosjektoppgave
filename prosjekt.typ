@@ -8,6 +8,15 @@
 #show: setup
 #show math.equation.where(block: false): box
 
+#show heading.where(level: 1): it => {
+  counter(math.equation).update(0)
+  it
+}
+
+#show heading.where(level: 1): it => {
+  counter("statement").update(0)
+  it
+}
 
 #align(center + horizon,
     title()
@@ -29,14 +38,14 @@
 ))[
   = Abstract <sec-abstract>
 
-  This project thesis aims to introduce the theory of geometric control. Supporting this 
-  we will also need to discuss geometric mechanics. These frameworks present reformulations
-  of classical control theory and mechanics, but rephrased in the modern language of 
-  control theory. 
+  This project thesis aims to serve as an introduction to the theory of geometric control,
+  in particular a modern differential-geometric reformulation of the theory of Control 
+  Barrier Functions (CBFs). We also introduce basic notions from geometric mechanics.
 
-  #lorem(100)
-
-  Norsk versjon.
+  Denne prosjektoppgaven har som mål å introdusere feltet geometrisk kontrollteori, 
+  i form av en moderne differensialgeometrisk reformulering av den klassiske 
+  Control Barrier Function (CBF)-teorien. Som en del av oppgaven vil også fundamentale
+  begreper fra geometrisk mekanikk bli introdusert.
 ]
 
 #pagebreak()
@@ -62,17 +71,21 @@
   @bundles generalizes Control Barrier Functions to the geometric case, and provides basic
   tools for generating such functions. 
 
-  We will in particular study mechanical systems in this thesis, as this is often where the
-  geometric perspective shines the brightest. To that end, we will also introduce the theory
-  of geometric mechanics, which is a reformulation of classical mechanics to the language
-  of differential geometry. We will also include simulation examples.
+  This thesis is organized as follows: We start by introducing fundamental notions from
+  differential geometry. In the interest of not writing a textbook, we shall be very brief 
+  in these explanations. Next we will (maybe) discuss basic concepts from geometric mechanics.
+  This chapter is not strictly necessary, but it makes some of the equations we will use later
+  on a little bit less ad hoc. Following this, we will (very briefly) introduce the classical
+  Euclidean theory of control barrier functions. The last section ties together all the
+  preceeding theory, generalizing the CBF theory from @sec-classical-cbf in the 
+  language of @sec-prelims and @sec-geometric-mechanics.
 
   Finally, a word on motivation: To many people this framework may seem like a 
   complete mess of abstract and unnecessary nonsense. Indeed, when doing practical simulations
   the equations often reduce to more tractable and familiar Euclidean equations, as we will
   see later on. The motivation for the more abstract framework we present is twofold. First,
   complicated equations such as the equations of motion are often simpler to write in our
-  setting. More importantly, however, this abstract setting can lead to genuinely new 
+  setting. Much more importantly, however, this abstract setting can lead to genuinely new 
   discoveries. As an example, consider a cat dropped from an upside down position. It is
   well-known that cats always land on all fours, and indeed repeating this experiment at home
   verifies this fact. This is not possible in the usual Euler-Lagrange Euclidean framework, 
@@ -132,9 +145,9 @@ The most basic and central notion of differential geometry is that of a manifold
     images. These so-called _charts_ are required to have $cal(C)^r$ transition maps:
     for $(U_i, phi_i), (U_j, phi_j)$, the composition 
     $
-      phi_i^(-1) (U_i inter U_j) attach(-->, t: phi_i^(-1))
+      phi_i (U_i inter U_j) attach(-->, t: phi_i^(-1))
       U_i inter U_j attach(-->, t: phi_j) 
-      phi_j^(-1) (U_i inter U_j)
+      phi_j (U_i inter U_j)
     $
     is $r$ times differentiable as a map of open subsets of $RR^n$. The value $n$ is called the
     _dimension_ of the manifold.
@@ -180,7 +193,9 @@ referred to as a smooth manifold.
   $U_i = {[x_0 : ... : x_n] in RR P^n | x_i != 0}$. This is an open subset, and since any
   line $[x_0 : ... : x_n]$ must have at least one nonzero coordinate, these give a cover of
   $RR P^n$. The assignment $phi_i : U_i --> RR^n$ given by 
-  $phi_i ([x_0 : ... : x_n]) = (x_0 / x_i, ..., x_n / x_i)$ provides a homeomorphism 
+  $phi_i ([x_0 : ... : x_n]) = (x_0 / x_i, ..., hat(x_i / x_i), ... , x_n / x_i)$
+  (where we exclude the coordinate $x_i / x_i$)
+  provides a homeomorphism 
   $U_i tilde.equiv RR^n$ so that the transition maps are smooth and hence we get charts
   for $RR P^n$.
 
@@ -210,9 +225,13 @@ Intuitively, we want to check smoothness on charts where we can just consider Eu
     f(U)
   $
   is smooth (note that this is a map of subsets of $RR^n$, and that $phi (U)$ is an open subset 
-  of $RR^n$), so that it actually makes sense to talk about smoothness. $f$ is said to be 
+  of $RR^n$, so that it actually makes sense to talk about smoothness). $f$ is said to be 
   _smooth_ if it is smooth at every point $p in M$. 
+])
 
+#remark([
+  It is a classical exercise to show that the notion of a smoothness at a point is independent
+  of the choice of chart containing that point. This is not obvious from the definition.
 ])
 
 This definition also extends easily to the case where $f : M --> RR^k$. 
@@ -336,15 +355,12 @@ more intuitively understandable), however sometimes cotangent spaces will also a
   ],
 )
 
-More sophisticated examples are usually difficult to compute directly from this definition,
-but it can be shown that for a manifold that is actually a subset of $RR^N$ for some 
-$N$, the tangent space at a point $p in RR^N$ can actually be described geometrically as 
-${x in RR^N | chevron x, p chevron.r = 0}$. Using this one can show, for example, that
-the tangent space $T_p S^1$ of the circle at some point is just isomorphic to $RR$ as an
-$RR$-vector space.
+It is usually not so easy to compute tangent spaces directly from the definition, but they 
+are also usually well-behaved: For example, the tangent space $T_p S^n$ of the $n$-circle
+is, as one should expect, always isomorphic to $RR^n$. 
 
 In general, the dimension of the tangent space is always equal to the dimension of the 
-manifold, although we will not show this.
+manifold.
 
 Now that we have tangent spaces at each of the points of our manifolds, we can say what
 it means to take the derivative (or differential) at a point of some smooth map of manifolds.
@@ -368,11 +384,15 @@ shows that the differential agrees with the Jacobian matrix in this setting:
   Let $F : RR^n --> RR^m$ be a smooth map. If we pick some $p in RR^n$, the differential 
   becomes a map $d F_p : T_p RR^n --> T_F(p) RR^m$. Now the standard basis ${e_1, ..., e_n}$
   of $RR^n$ corresponds exactly to the basis
-  ${partial / (partial x_1)|_p, ..., partial / (partial x_n)|_p}$ of 
+  $
+    {evaluated(partial / (partial x_1))_p, ..., evaluated(partial / (partial x_n))_p}
+  $ of 
   $T_p RR^n tilde.equiv RR^n$. We investigate the map on basis vectors. We have 
   $
-    d F_p (partial / (partial x_i)|_p) (f) = (partial f compose F) / (partial x_i)|_p
-    = sum_(j = 0)^m (partial F_i) / (partial x_j)|_p (partial f) / (partial x_i)|_F(p),
+    d F_p (evaluated(partial / (partial x_i))_p) (f) = 
+    evaluated((partial f compose F) / (partial x_i))_p
+    = sum_(j = 1)^m evaluated((partial F_j) / (partial x_i))_p 
+    evaluated((partial f) / (partial y_j))_F(p),
   $
   which clearly means that when we represent $d F_p$ as a matrix we get
   $
@@ -429,7 +449,7 @@ well-behaved map. In fact, it is so well-behaved that it has a name.
 
 #definition("Embedding", [
   A smooth map $F : S --> M$ is called an _embedding_ if it is a homeomorphism onto its image
-  and at each point $p in M$, the linear map $d F_p : T_p M --> T_F(p) M$ is an injective map.
+  and at each point $p in S$, the linear map $d F_p : T_p S --> T_F(p) M$ is an injective map.
   In other words, an embedding is an immersion that is homeomorphic onto its image.
 ])
 
@@ -491,11 +511,12 @@ $<eqn-basic-diff-eq>
 on a general manifold. In the equation above, $F$ is a vector field, which we usually think
 of as a smooth function $F : RR^n --> RR^m$. However, for a general manifold we need a slightly
 more sophisticated definition. We view a vector field as something that smoothly assigns
-a tangent vector to each point in the tangent space.
+a tangent vector to each point of the manifold $M$.
 
 #definition("Vector field", [
-  Let $M$ be a smooth manifold. A _vector field_ on $M$ is a _smooth section_ of the tangent
-  bundle $T M$. That is, a vector bundle is a smooth map $X : M --> T M$ that satisfies
+  Let $M$ be a smooth manifold. A _smooth vector field_ on $M$ is a 
+  _smooth section_ of the tangent
+  bundle $T M$. That is, a vector field is a smooth map $X : M --> T M$ that satisfies
   $pi_(T M) compose X = id_(M)$. 
 ])
 
@@ -524,18 +545,28 @@ In other words, a vector field (which at a point is a derivation $C^oo(M) --> RR
 be seen globally as a derivation $C^oo (M) --> C^oo (M)$ by "collecting" all the point
 derivatives into a new function.
 
-Given a map of manifolds, there is a very natural way to "pull back" a vector field on $M$.
+Given a diffeomorphism, there is a very natural way to "pull back" a vector field on $M$.
 
 #definition("Pullback of vector fields", [
-  Let $F : M --> N$ be a smooth map of manifolds, and $X in frak(X)(M)$. The _pullback_
+  Let $F : M --> N$ be a smooth map of manifolds, and $X in frak(X)(N)$. The _pullback_
   of $X$, denoted $F^* X$ is a vector field on $M$ defined by 
-  $(F^* X)_q = X_(F(q))$ for $q in M$.
+  $(F^* X)_q = (d F_q)^(-1) X_(F(q))$ for $q in N$.
 ])
 
 Taking sections of the cotangent bundle $T^* M$, we get a _covector field_. There is
 a natural pairing $chevron omega ; X chevron.r = omega(X)$ for a covector field $omega$ and
 a vector field $X$, defined at $p in M$ by $chevron omega ; X chevron.r_p = w_p (X_p)$. In
 other words $chevron omega ; X chevron.r in C^oo (M)$.
+
+For applications to control theory, it is often important to have a notion of local Lipschitz
+continuity. As it turns out, this is easy to extend from the Euclidean case.
+
+#definition("Locally Lipschitz vector field", [
+  Let $M$ be a smooth manifold, $X : M --> T M$ a vector field, not necessarily smooth. 
+  Then $X$ is said to be _locally Lipschitz_ if in every chart $(U, phi)$, the coordinate 
+  representation $tilde(X) : phi(U) --> RR^n$ is locally Lipschitz. Here $tilde(X)$ is defined
+  for $x in phi(U)$ as $d phi_(phi^(-1)(x)) (X_(phi^(-1)(x)))$
+])
 
 Now that we have discussed vector fields, let us return to @eqn-basic-diff-eq. We will adjust 
 our idea of what a solution is: Rather than viewing solutions as functions, we will think
@@ -638,6 +669,7 @@ following:
 The flow obtained in the above theorem is usually called the _flow generated by $V$_. It will
 be thought of as the "solution" to the differential equation $dot(x) = F(x)$.
 
+/*
 There is an important theorem on positive invariance of closed subsets of a manifold, which is
 often referred to as Nagumo's theorem. To state it for our setting, we first need to set up
 a definition:
@@ -678,18 +710,10 @@ Now we can state the theorem as follows.
 The theorem should be thought of as stating that as long as the dynamics ($X$) point into 
 $F$ at every point in $F$ (i.e. $chevron xi; X_m chevron.r <= 0$), then the set is forward
 invariant. It has a useful corollary in Euclidean space, which we will use later.
+*/
 
-#corollary([
-  Let $X$ be a smooth vector field on $RR^n$, and let $g : RR^n --> RR$ be a smooth map.
-  If zero is a regular value for $g$, then write $M = g^(-1) (RR_(>=0))$. We have that $M$ 
-  is forward invariant for $X$ 
-  if $chevron X_p, nabla g(p) chevron.r <= 0$ for every $p in M$.
-], label: <cor-nagumo>)
 
-Note that here the inner product notation is just the inner product in Euclidean 
-space.
-
-== Lie groups and Lie algebras
+== Lie groups and Lie algebras <subsec-lie-groups>
 
 Lie groups arise as examples of manifolds that are particularly easy to work with, and 
 naturally occur when one is doing mechanics. The reason is that the _pose_ of a system
@@ -708,7 +732,8 @@ invertible.
 ])
 
 A _homomorphism_ of Lie groups is nothing but a group homomorphism that is also smooth. It is
-called an _isomorphism_ if it is an isomorphism as groups. A subgroup $H subset G$ is called
+called an _isomorphism_ if it is both an isomorphism of groups, and a diffeomorphism.
+A subgroup $H subset G$ is called
 a _Lie subgroup_ if the inclusion $iota : H arrow.hook G$ is an immersion. If $iota$ is also an
 embedding, then we call $H$ a _regular Lie subgroup_. Most Lie subgroups we encounter will be
 regular.
@@ -727,19 +752,19 @@ regular.
     can be thought of as poses for a 3D rigidbody with 6 degrees of freedom. We can describe
     it explicitly:
     $
-      "SE"(3) = { lr(mat(R, r; 0_(1 times 3), 1) quad |) quad R in "SO"(3), g in RR^3}.
+      "SE"(3) = { lr(mat(R, r; 0_(1 times 3), 1) quad |) quad R in "SO"(3), r in RR^3}.
     $
 ])
 
 The most important class of examples for us are the subgroups of $"GL"(RR, n)$. We refer 
 to these as the _matrix Lie groups_.
 
-The subgroup $frak("so")(n) subset "SO"(n)$ of skew-symmetric matrices plays
+The vector space $frak("so")(n)$ of skew-symmetric matrices plays
 an important role for $"SO"(n)$: Any matrix $A in "SO"(n)$ can be written as $exp(R) = A$
 for a skew-symmetric matrix $R in frak("so"(n))$, where $exp$ denotes the usual matrix
-exponential defined by a power series. Similarly, the subgroup 
+exponential defined by a power series. Similarly, the vector space 
 $
- frak("se")(3) = { lr(mat(S, v; 0_(t times n), 0) quad |) quad S in frak("so")(3), v in RR^3 }
+ frak("se")(3) = { lr(mat(S, r; 0_(1 times 3), 1) quad |) quad S in frak("so")(3), r in RR^3 }
 $
 plays the same role for $"SE"(3)$.
 
@@ -768,22 +793,32 @@ mention another example, that will become very useful later.
   $p$ is the directional derivative of $f$ at $p$.
 ], label: <ex-lie-alg-vector-field>)
 
-A _morphism of Lie algebras_ is a linear map $rho : V --> U$ that preserves the bracket, i.e.
+A _homomorphism of Lie algebras_ is a linear map $rho : V --> U$ that preserves the 
+bracket, i.e.
 $rho([xi, eta]_V) = [rho(xi), rho(eta)]_U$. A _Lie subalgebra_ $U$ of $V$ is a vector
 subspace $U subset V$ that is a Lie algebra with respect to the Lie bracket from $V$. In 
 practive this means a vector subspace that is closed under taking Lie bracket in $V$.
 
-There is a useful Lie algebra homomorphism $hat((dot)) : frak("so")(3) --> RR^3$, defined by 
-sending a skew-symmetric matrix 
+There is a useful Lie algebra homomorphism $hat((dot)) : RR^3 --> frak("so")(3)$, defined by 
+sending a vector 
 $
-  R = mat(0, v_1, v_2; -v_1, 0, v_3; -v_2, -v_3, 0)
+  v = vec(v_1, v_2, v_3)
 $
-to the vector $vec(v_1, v_2, v_3)$. This is clearly a bijection, with the inverse usually
-denoted by $(dot)^or : frak("so")(3) --> RR^3$. In fact, this is a _Lie algebra isomorphism_.
+to the skew-symmetric matrix 
+$
+  hat(v) = mat(0, v_3, v_2; -v_3, 0, v_1; -v_2, -v_1, 0)
+$
+This is a bijection, with the inverse denoted by $(dot)^or : frak("so")(3) --> RR^3$.
+In fact, this is our first example of a _Lie algebra isomorphism_.
 Equip $RR^3$ with the Lie bracket $[v, w] = v times w$, and this is easily shown. 
-We slightly abuse notation and also define maps 
-$hat((dot)) : frak("se")(3) --> RR^3 plus.o RR^3$ by sending $R = mat(S, v; 0, 1)$ to 
-$(hat(S), v)$ and likewise denote the inverse map by 
+
+We will abuse the notation and also define maps 
+$hat((dot)) : RR^3 plus.o RR^3 --> frak("se")(3)$ by sending the pair 
+$(u, v) in RR^3 plus.o RR^3$ to the matrix 
+$
+  mat(hat(u), v; 0, 1),
+$
+and likewise denote the inverse map by 
 $(dot)^or : frak("se")(3) --> RR^3 plus.o RR^3$. We will frequently use these isomorphisms to
 jump between $frak("so")(3)$ or $frak("se")(3)$ and $RR^3$ or $RR^3 plus.o RR^3$.
 
@@ -792,7 +827,7 @@ jump between $frak("so")(3)$ or $frak("se")(3)$ and $RR^3$ or $RR^3 plus.o RR^3$
   $
     "ad"_xi : V --> V
   $
-  by $"ad"_xi (eta) = [eta, xi]$. This is called the _adjoint_ of $xi$.
+  by $"ad"_xi (eta) = [xi, eta]$. This is called the _adjoint_ of $xi$.
 ])
 
 For example, on $frak("so")(3) tilde.equiv RR^3$ the adjoint is given by 
@@ -807,7 +842,7 @@ $
   &h |-> g dot h
 $
 
-This is clearly a Lie group automorphism. Hence the differential 
+This is clearly a diffeomorphism. Hence the differential 
 $(d L_g)_e : T_e G --> T_g G$ is an isomorphism of vector spaces, and this induces a global
 isomorphism of bundles $T G tilde.equiv G times T_e G$, or in other words any Lie group
 has a globally trivial tangent bundle.
@@ -849,8 +884,8 @@ $3 times 3$-matrices, and the Lie algebra of $"SE"(3)$ is $frak("se")(3)$.
 The notation is easy to confuse, but unfortunately standard. In an attempt to illustrate
 the difference between big Ad and little ad, we recall that for $frak("so")(3)$, the
 little ad was given by $"ad"_y (x) = hat(y)x = y times x$. The big Ad is given by 
-$"Ad"_R (y) = R hat(y) R^T$, for $R in "SO"(3)$ and $y in RR^3 tilde.equiv frak("so")(3)$.
-Similar formulas hold for $"SE"(3)$.
+$"Ad"_R (hat(y)) = hat(R y)$, for $R in "SO"(3)$ and $y in RR^3$.
+The same notation gives the formula for $"SE"(3)$.
 
 == Fibered manifolds and bundles
 
@@ -876,13 +911,14 @@ There is also a more "structured" notion, where the fibers $E|_b$ have the struc
 vector space for each $b in B$. This is known as a _vector bundle_. More precisely,
 
 #definition("Vector bundle", [
-  A (real, smooth) _vector bundle_ is a smooth, surjection $pi : E --> B$ of manifolds, with the 
+  A (real, smooth) _vector bundle_ is a smooth, surjective submersion $pi : E --> B$ 
+  of manifolds, with the 
   following properties:
 
   #set enum(numbering: "i)")
   + For each $p in B$, we have the structure of a real, k-dimensional vector space on the fiber 
     $E|_p$ ($k$ is called the _rank_ at $p$);
-  + For each $p in B$, there exists a neighborhood $U$ of $p$ and a homeomorphism 
+  + For each $p in B$, there exists a neighborhood $U$ of $p$ and a diffeomorphisms 
     $Phi : pi^(-1) (U) --> U times RR^k$ for some $k in NN$ 
     (this is called a _local trivialization_ at $p$), such that:
     - $pi_U compose Phi = pi$, where $pi_U : U times RR^k --> U$ is the projection;
@@ -914,8 +950,6 @@ As with the vector fields, sections can be multiplied by arbitrary smooth functi
 if $f in C^oo (B), s in Gamma(E)$, the product is $(f dot s) (p) = f(p) dot s(p)$, since 
 the fiber $E_p$ (where $s(p)$ lands) is an $RR$-vector space.
 
-(Might also introduce basic operations on vector bundles).
-
 #figure(
   image(
     "images/Vector_bundle_with_section.png",
@@ -924,6 +958,14 @@ the fiber $E_p$ (where $s(p)$ lands) is an $RR$-vector space.
   caption: [A vector bundle $E$ with a section $s$ evaluated at different points.
     #link("https://commons.wikimedia.org/wiki/File:Vector_bundle_with_section.png", [Tazerenix]), #link("https://creativecommons.org/licenses/by-sa/4.0", [CC BY-SA 4.0]), via Wikimedia Commons.]
 )
+
+Vector bundles can be seen as abstractions of vector spaces. Let us rapidly review some
+constructions we can easily extend from linear algebra:
+
+- Given a bundle $E --> B$, we can take a subbundle $D subset E$ by taking subspaces at each
+  fiber.
+- Given a bundle $E --> B$, we can get a _dual bundle_ $E^*$ by taking the dual vector space at
+  each fiber.
 
 == Riemannian geometry and connections
 
@@ -942,7 +984,8 @@ This section will for the most part follow @leeriem.
   $M$ is a positive definite symnmetric bilinear form $g : T_p M times T_p M --> RR$ for each
   $p in M$, that varies smoothly in $p$. A smooth manifold together 
   with a Riemannian metric $g$, denoted $(M, g)$ or just $M$ is called a _Riemannian manifold_.
-  If the bilinear form $g$ is only positive semi-definite (i.e. $g(v, v) = 0$ for $v != 0$),
+  If we replace the positive-definiteness condition with the _non-degeneracy condition_ 
+  (meaning there is no nonzero $u in T_p M$ such that $g(u, v) = 0$ for all $v in T_p M$),
   then we call $M$ a _pseudo-Riemannian manifold_.
 ])
 
@@ -982,12 +1025,13 @@ have given rise to the quirky name _musical isomorphisms_.
 With a Riemannian metric we can also obtain a notion of the gradient of a function.
 
 #definition("Riemannian gradient", [
-  Let $(M, g)$ be a Riemannian manifold, and let $h : M --> RR$. The _Riemannian gradient_ of
+  Let $(M, g)$ be a Riemannian manifold, and let $h : M --> RR$ be a smooth map.
+  The _Riemannian gradient_ of
   $h$ is defined to be the unique vector field $"grad" h in frak(X)(M)$ such that
   $
     g("grad" h (q), v) = d h_q (v)
   $
-  for all $v in T_p Q$. Equivalently, $"grad" h = (d h)^sharp$.
+  for all $v in T_q M$. Equivalently, $"grad" h = (d h)^sharp$.
 ])
 
 While Riemannian metrics are great and allow us to do lots of interesting geometry, they
@@ -1004,14 +1048,14 @@ follow as a special case.
   of $E$. A _connection in $E$_ is a map 
 
   $
-    nabla : frak(X) times Gamma(E) --> Gamma(E),
+    nabla : frak(X)(M) times Gamma(E) --> Gamma(E),
   $
   usually written $(X, Y) |-> nabla_X Y$, satisfying the following properties:
   #set enum(numbering: "i)")
   + $nabla_X Y$ is a $C^oo (M)$-linear map in $X$, in other words, for $f_1, f_2 in C^oo (M)$ and
     $X_1, X_2 in frak(X)(M)$, we have
     $
-      nabla_(f X_1 + g X_2) Y = f_1 nabla_X_1 Y + f_2 nabla_X_2 Y.
+      nabla_(f_1 X_1 + f_2 X_2) Y = f_1 nabla_X_1 Y + f_2 nabla_X_2 Y.
     $
   + $nabla_X Y$ is linear over $RR$ in $Y$: for $a_1, a_2 in RR$ and $Y_1, Y_2 in Gamma(E)$, 
     we have
@@ -1020,7 +1064,7 @@ follow as a special case.
     $
   + $nabla$ satisfies the following product rule for $f in C^oo (M), Y in Gamma(E)$:
     $
-      nabla_x (f E) = f nabla_X (Y) + (X f) Y.
+      nabla_x (f Y) = f nabla_X (Y) + (X f) Y.
     $
 ])
 
@@ -1068,7 +1112,7 @@ derivative of a vector field along another vector field.
   $
 ])
 
-A fundamental and very important theorem is that all Riemannian manifolds admit an affine 
+A fundamental and very important theorem is that all smooth manifolds admit an affine 
 connection.
 
 #theorem("Fundamental theorem of differential geometry", [
@@ -1112,9 +1156,9 @@ These conditions are actually sufficient to produce a unique connection on $(M, 
 Here is an important property of metric connections.
 
 #theorem("Property of metric connections", [
-  If $(M, g)$ is a Riemannian manifold and $nabla$ a connection on $T M$, then 
+  If $(M, g)$ is a Riemannian manifold and $nabla$ a metric connection on $T M$, then 
   $
-    d/(d t) g(X, Y) = chevron D_t X, Y chevron.r + chevron X, D_t Y chevron.r.
+    d/(d t) g(X, Y) = g(D_t X, Y) + g(X, D_t Y).
   $
 ], [
   See @leeriem, proposition 5.5.
@@ -1124,10 +1168,11 @@ We can also consider connections and metrics on Lie groups. In general we will r
 more structure than before.
 
 #definition("Left-invariant metric", [
-  A Riemannian metric $d$ on a Lie group $G$ is called _left invariant_ if for any $g, h in G$,
-  $v, w in T_x G$, we have 
+  Let $G$ be a Lie group with a Riemannian metric $g$. The metric is called _left invariant_ 
+  if $L_h^* g = g$ for any $h in G$. Explicitly, this means that for any $h, j in G$ and 
+  $x, y in T_h G$,
   $
-    d_x (v, w) = d_(g x) ( (d L_g)_x v, (d L_g)_x v).
+    g_h (x, y) = g_(h j) ((d L_h)_j (x), (d L_h)_j (y)).
   $
 ])
 
@@ -1142,15 +1187,11 @@ $
   $
     L_g^* (nabla_X Y) = nabla_(L_g^* X) L_g^* Y
   $
-  for all $X, Y in frak(X)(G)$. On elements this says that for any $g, h in G$,
-  $
-    (nabla_X Y)_(g h) = nabla_X_g Y_g
-  $
-  Not sure if this is actually correct?..
+  for all $X, Y in frak(X)(G)$. 
 ])
 
 Like with metrics, connections can be created from structure on the Lie algebra: Given a 
-bilinear form $B : frak(g) times frak(g) --> frak(g)$, there is a unique left-invariant
+bilinear map $B : frak(g) times frak(g) --> frak(g)$, there is a unique left-invariant
 affine connection $nabla$ satisfying $nabla_xi_L (eta_L) = (B(xi, eta))_L$.
 
 The Levi-Civita connection induced by some inner product $I = chevron dot, dot chevron.r$ on 
@@ -1192,7 +1233,7 @@ such that $V(t) = tilde(V)_gamma(t)$.
   + $D_t (f V) = f' V + f D_t V$, for $f in C^oo (I)$,
   + If $V in frak(X)(gamma)$ is extendible, then for any extension $tilde(V)$ of $V$,
     $
-      D_t V(t) = (nabla_(tilde(V)) tilde(V)) (gamma(t)).
+      D_t V(t) = (nabla_(gamma'(t)) tilde(V))_(gamma(t)).
     $
 ], [
   See @leeriem, Theorem 4.24
@@ -1235,8 +1276,8 @@ Working from this, we will give more concrete properties and examples.
 ])
 
 There are many useful properties of tensor products. We'll start by noting that
-the tensor product always exists and is unique up to unique isomorphism (note that we
-don't actually know this immediately). 
+the tensor product always exists and is unique up to unique isomorphism 
+(see @lin_alg_done_right, chapter 9D). 
 
 If $(u, v) in U times V$ is an element, we denote the image in $U times.o V$ by $u times.o v$.
 A very useful fact is that any vector in $U times.o V$ can be written as a sum 
@@ -1481,7 +1522,7 @@ We will note down the necessary properties here, as we shall need them later:
 //  #set enum(numbering: "1).") 
 //], [])
 
-= Geometric mechanics
+= Geometric mechanics <sec-geometric-mechanics>
 
 This section will introduce various notions from geometric mechanics that we will
 be using later. This section is based on @geometric_control_mechanical_systems.
@@ -1827,7 +1868,7 @@ Simulation pretty much done!!
 
 #pagebreak()
 
-= Control Barrier Functions in the classical setting
+= Control Barrier Functions in the classical setting <sec-classical-cbf>
 
 Control barrier functions are a concept from control theory created to ensure the safety of 
 a (linear or nonlinear) control system. We will introduce the basic notions before we 
@@ -1837,7 +1878,7 @@ For this section we will consider a system
 
 $
   dot(x) = Phi(x, u),
-$<eq_nonlin_system>
+$<eqn-nonlin-system>
 
 where $Phi : RR^n times RR^m --> RR^n$ is locally Lipschitz. Suppose we have some 
 (usually stabilizing) controller $k : RR^n --> RR^m$. Then the state feedback $u = k(x)$ 
@@ -1854,10 +1895,12 @@ sufficient condition to ensure that this happens, is that $h$ is a _control barr
 
 #definition("Control barrier function", [
   A continuously differentiable function $h: RR^n --> RR$ is a _control barrier function_ (CBF)
-  for the system @eq_nonlin_system if there is a function 
-  #footnote[$Kappa^oo$ is the set of continuous functions $alpha : RR --> RR$ that are strictly
+  for the system @eqn-nonlin-system if there is a function 
+  #footnote[$cal(K)^e_oo$ is the set of continuous functions $alpha : RR --> RR$ that are 
+  strictly
   increasing and satisfy $alpha(0) = 0$, and 
-  $lim_(r -> plus.minus oo) alpha(r) = plus.minus oo$.] $alpha in Kappa^oo$ such that for all
+  $lim_(r -> plus.minus oo) alpha(r) = plus.minus oo$.] 
+  $alpha in cal(K)^e_oo$ such that for all
   $x in C$ (as defined above),
 
   $
@@ -1866,41 +1909,60 @@ sufficient condition to ensure that this happens, is that $h$ is a _control barr
 ])
 
 As we suggested above, $h$ being a control barrier function means that we can find a controller
-$k$ that will render $C$ forward invariant.
+$k$ that will render $cal(C)$ forward invariant. This is because we can find a controller 
+$u = k(x)$ satisfying the CBF condition
+
+$
+  (partial h) / (partial x) Phi(x, k(x)) > -alpha(h(x)),
+$<eqn-cbf-condition>
+
+And any such controller will render $cal(C)$ forward invariant. This is what the next theorem 
+says
 
 #proposition([
   Let $h : RR^n --> RR$ be a CBF. Then the set 
   $
     C = {x in RR^n | h(x) >= 0}
   $
-  is positive invariant under some input $u = k(x)$.
+  is positive invariant under any input $u = k(x)$ satisfying the CBF condition 
+  @eqn-cbf-condition.
 ], [
-  ??
-])
+  Theorem 2 in @control_barrier_functions_theory_and_applications.
+], label: <prop-euclidean-forward-invariance>)
 
 The question then becomes: How does one find the safe input $u = k(x)$ given a control barrier
-function $h$? For a completely general system, no method is known. However, if the system is
-control-affine, i.e. of the form $Phi(x, u) = f(x) + G(x)u$, with $f : RR^n --> RR^n$ and
-$G : RR^n --> RR^(n times m)$, then the input can be found by solving a quadratic program.
+function $h$? The idea is simple: modify some given controller $k_d$ in a minimal way so that
+the CBF condition is always satisfied. This is not always an easy task, but when the 
+dynamics are control-affine, the problem becomes a quadratic program.
 
 #namedproposition("CBF-QP", [
-  Let $k_d$ be some stabilizing controller, $h$ a CBF. Then the controller 
+  Suppose the system @eqn-nonlin-system is of the control-affine form 
+  $Phi(x, u) = f(x) + G(x)u$, with $f : RR^n --> RR^n$ and
+  $G : RR^n --> RR^(n times m)$, and suppose $k_d$ is some stabilizing controller, $h$ a CBF. 
+  Then the controller 
 
   $
-    k_(Q P) = arg min_(u in RR^n) norm(u - k_d (x))^2, \
+    k_("QP") = arg min_(u in RR^n) norm(u - k_d (x))^2, \
     "s.t." (partial h) / (partial x) f(x) + (partial h) / (partial x) G(x) u >= -alpha(h(x))
   $
   
-  renders $C$ forward invariant.
+  is locally Lipschitz, and renders $cal(C)$ forward invariant.
 ], [
-  I have no idea how to prove it...
+  The entire content in the proof is actually showing that the new input $k_"QP"$ is 
+  locally Lipschitz, which is done in detail in Theorem 3 of @control_barrier_functions_QP.
+  Having established this, the constraint forces the controller to satisfy the CBF
+  condition, and hence @prop-euclidean-forward-invariance verifies that the
+  set is forward invariant.
 ], label: <prop-CBF-QP>)
+
+The QP also has a closed-form solution, which we will outline in the next chapter.
 
 #pagebreak()
 
 = Geometric CBF theory <sec-theory>
 
-Some introduction
+This section will tie together the preceeding three chapters, generalizing the CBF theory
+into a diferential-geometric language.
 
 == Control systems and control barrier functions
 
@@ -1985,7 +2047,7 @@ way.
     codimension-0 submanifold with boundary $partial cal(C) = h^(-1) (0)$. Moreover,
     the boundary is itself a properly embedded submanifold of $M$ of codimension 1.
   ], [
-    It is in one of the references of @bundles.
+    See @leesmooth, Proposition 5.47.
   ]
 )
 
@@ -1999,12 +2061,26 @@ this is written in terms of forward invariance with respect to the dynamics.
   interval $I_(>= 0) (p_0)$.
 ])
 
-First we state some sufficient conditions for a set $cal(C)$ defined as above to be forward 
-invariant. It is essentially (I think?) an analog to the famous Nagumo's theorem in 
-Euclidean space.
+The below proposition can be stated much more generally (it is known as _Nagumo's theorem_),
+but for our purposes this simpler version will be sufficient.
 
 #proposition([
-  Let $X$ be a locally Lipschitz (oops! Haven't defined what this means yet!) vector field on
+  Let $X$ be a smooth vector field on $RR^n$, and let $g : RR^n --> RR$ be a smooth map.
+  If zero is a regular value for $g$, then write $M = g^(-1) (RR_(>=0))$. We have that $M$ 
+  is forward invariant for $X$ 
+  if $chevron X_p, nabla g(p) chevron.r <= 0$ for every $p in M$.
+], [
+  Example 4.1.29 and Theorem 4.1.28 from @manifolds_tensor_analysis.
+], label: <cor-nagumo>)
+
+Note that here the inner product notation is just the inner product in Euclidean 
+space.
+
+Using this, we can define some nice sufficent conditions for a set $cal(C)$ defined as above to 
+be forward invariant. 
+
+#proposition([
+  Let $X$ be a locally Lipschitz vector field on
   a manifold $M$, and let $cal(C) = { p in M | h(p) >= 0}$ as above. Then $cal(C)$ is forward
   invariant if either:
   #set enum(numbering: "i)")
@@ -2092,10 +2168,10 @@ an invariant set for the closed-loop system. This is the motivation for the foll
 geometric definition of a CBF.
 
 #definition("Control Barrier Function", [
-  A function $f in C^oo (M)$ defining a safe set $cal(C) = f^(-1) (RR_(>= 0))$ is a 
+  A function $h in C^oo (M)$ defining a safe set $cal(C) = h^(-1) (RR_(>= 0))$ is a 
   _control barrier function_ (CBF) for a nonlinear system $Sigma$ with input bundle 
   $pi : U --> M$ and dynamics $Phi : U --> T M$ if there is a locally
-  Lipschitz $alpha in Kappa_oo$ for which 
+  Lipschitz $alpha in Kappa^e_oo$ for which 
 
   $
     sup_(u_p in U_p) d h_p Phi (u_p) > -alpha(h(p)) quad forall p in cal(C).
@@ -2113,9 +2189,11 @@ It is not immediately obvious why this should give a controller satisfying the c
   either condition (i) or (ii) of @thm-forward-invariance.
 ], [
   Guess we need to think...
+
+  Actually, this should be easy!
 ])
 
-== Control-affine systems and safety filters
+== Control-affine systems and safety filters <subseq-safety-filters>
 
 As in the Euclidean case, general nonlinear systems are usually far too unweildy to work with
 in practice. When we restrict the map $Phi$ to be affine on fibers, we obtain the notion of 
@@ -2136,7 +2214,7 @@ a control-affine system.
   as 
 
   $
-    dot(x) = Phi(x) = x,
+    dot(p) = Phi(u_p) = u_p,
   $
   according to @eqn-eqns-of-motion.
 ], label: <ex-integrator>)
@@ -2257,7 +2335,7 @@ global analytic solution exists for this problem, which we will now describe.
   $
   Finally, uniqueness of the solution follows from the strict convexity of the cost function
   and the convexity of the constraint. 
-])
+], label: <thm-CBF-QP-solution>)
 
 A priori it is not obvious at all that our solution is Lipschitz continuous (as long as 
 $kappa$ is), and we also cannot immediately say that $cal(C)$ is forward invariant
@@ -2313,6 +2391,27 @@ when we close the loop. The next corollary proves this.
   invariant.
 ], label: <cor-nonsmooth-solution>)
 
+The global solution $kappa_"QP"$ is our first example of a _safety filter_. We give the
+precise definition here, generalizing Definition 2 from @smooth_safety_filters.
+
+#definition("Safety filter", [
+  Let $Sigma = (pi, U, M, Phi)$ be a control system, let $h$ be a CBF defining $cal(C)$, and
+  $cal(D)$ an open neighbourhood of $cal(C)$, with $alpha in cal(K)^e_oo$ from the 
+  CBF inequality. A _safety filter_ is an assignment $S : Gamma(U) --> Gamma(U|_cal(D))$, with
+  the following properties:
+  - $d h_p Phi(S(kappa_d)(p)) >= -alpha(p)$ for all $p in cal(D)$,
+  - $S(kappa_d)$ is locally Lipschitz whenever $kappa_d$ and $alpha$ are.
+  If $S$ preserves smoothness of $kappa_d$, $alpha$, then we call it a _smooth safety filter_.
+])
+
+#example("", [
+  As we can clearly see from @thm-CBF-QP-solution and @cor-nonsmooth-solution, the assignment
+  $
+    S(kappa_d)(p) = kappa_d (p) + lambda_"QP" (a(p), b(p)) G_p^* nabla h_p = kappa_"QP" (p)
+  $
+  is a safety filter.
+])
+
 Although it is in many cases sufficient to have local Lipschitz continuity, we may sometimes
 require smoothness. Clearly, the function $lambda_"QP"$ is not smooth, and hence the controller
 $kappa_"QP"$ is in general not smooth either. However, it is possible to approximate 
@@ -2327,13 +2426,21 @@ $lambda_"QP"$ using smooth functions.
   $
 ])
 
-Although it is non-obvious, this function is in fact analytic on the set 
-$cal(P) = {(a, b) in RR^2 | a > 0 or b > 0}$ (reference!). In particular, it is smooth
-on this subset.
+Although it is non-obvious, this function is in fact smooth on the set 
+$cal(P) = {(a, b) in RR^2 | a > 0 or b > 0}$ (for reference, this is shown in Section A of 
+@smooth_safety_filters).
 
 The next corollary says that the Half-Sontag function can guarantee safety as in 
 @cor-nonsmooth-solution, but with the addition of also preserving the smoothness of some
 desired controller $kappa$.
+
+Moreover, in this case the filtered input $S(kappa_d)$ extends to a globally-defined smooth
+controller in $Gamma(U)$. In other words, the modified safety filter (where we 
+replace $lambda_"QP"$ by $lambda_"HS"$)
+$
+  S(kappa_d)(p) = kappa_d (p) + lambda_"HS" (a(p), b(p)) G_p^* nabla h_p
+$
+is a smooth safety filter.
 
 #proofcorollary([
   Let $Sigma$ be a control-affine system and $h$ a CBF for $Sigma$ on an open neighbourhood
@@ -2347,14 +2454,17 @@ desired controller $kappa$.
   which $tilde(kappa)_"HS" (p) = kappa_"HS" (p)$ on a neighbourhood of $cal(C)$ contained in
   $cal(D)$.
 ], [
-  This proof is found in the references of @bundles.
+  To prove this, we start by noting that the proof of Theorem 2 in @smooth_safety_filters
+  can be adapted to this proposition to verify that 
+  $d h_p Phi(kappa_"HS" (p)) >= -alpha(h(p))$ (if time permits, we should do this). Then
+  Lemma 10.12 in @leesmooth gives the desired extension $kappa_"HS"$.
 ], label: <cor-safety-filter>)
 
 == CBFs for Geometric Mechanical Systems
 
 In this section, we aim to develop a method for synthesizing control barrier functions based
 only on the configuration constraints. This will be done in the setting of Simple Mechanical
-Control Systems (SMCSs) (which, in spite of the name, are not simple at all...).
+Control Systems (SMCS) (which, in spite of the name, are not simple at all...).
 
 We will start by introducing the framework of SMCSs. This framework generalizes the familiar
 Euler-Lagrange equations in $RR^n$ to the Riemannian setting.
@@ -2366,13 +2476,6 @@ Euler-Lagrange equations in $RR^n$ to the Riemannian setting.
   a function $V in C^oo (Q)$ (the _potential function_), and a rank $m$ codistribution
   $cal(F)$ (the _input codistribution_).
 ])
-
-Recalling that a codistribution is just a subbundle of $T^* Q$, we see that
-this definition is nothing but a special case of the nonlinear system from 
-@def-nonlinear-control-system,
-where the bundle $pi : U --> M$ is just the restriction of $T^* Q --> Q$ to $cal(F)$. The
-dynamics should be a map $Phi : cal(F) --> T M$, and for this map we take the 
-musical isomorphism $sharp : T_p^*M = cal(F)_p --> T_p M$.
 
 #definition("Control Force", [
   A _control force_ for an SMCS $Sigma$ is a map $F : T Q --> cal(F)$ for which 
@@ -2407,7 +2510,8 @@ $dot(q) : I(v_q) --> T Q$ with $dot(q)(0) = v_q$.
 
 It can be shown that @eqn-SMCS-eqns-of-motion determines a control-affine system with state
 manifold $T Q$. However, working with this is not so convenient, as it involves computations
-on the higher-order tangent bundle $T(T Q)$. Hence we will continue to work in the Levi-Civita
+on the higher-order tangent bundle $T(T Q)$, since the dynamics in this case are a map
+$Phi : T Q --> T (T Q)$. Hence we will continue to work in the Levi-Civita
 formalism that we have now set up.
 
 #definition("(Un)actuated distribution", [
@@ -2423,6 +2527,9 @@ formalism that we have now set up.
 We should interpret this as meaning: $U Q$ consist of all tangent vectors that result in no
 change when some input $F_q$ is applied to it, in other words it tells us the directions
 in which it is impossible to move given any input.
+
+We should also note: As expected, $cal(A)_q Q$ is related to the input forces: We have
+$cal(A)_q Q tilde.equiv sharp(cal(F)_q)$.
 
 By construction, at each configuration $q in Q$, the tangent space $T_q Q$ splits as the direct
 sum $T_q Q = A_q Q plus.o U_q Q$. Thus, for every $v_q in T_q Q$ there is a unique 
@@ -2503,6 +2610,7 @@ the single integrator on $Q$.
     kappa_q = kappa_"HS"^Q (q) + delta "grad" h_0|_q
   $
   satisfies $d (h_0)_q kappa_q > -alpha(h_0(q))$ for all $q in D_0$ and any $delta > 0$.
+  Here $alpha$ is again some $cal(K)^e_oo$ function.
 ], [
   Recall what it means to be a "safety filter": from @cor-safety-filter we see that 
   $kappa_"HS"^Q$ should be a map $frak(X)(Q) times D_0 --> T Q$. For any 
@@ -2514,8 +2622,7 @@ the single integrator on $Q$.
   now will prove is the case.
 
   Fix some smooth $alpha in cal(K)^oo$, and let $V supset C_0$ be an open set for which 
-  $V backslash C_0$ contains no critical points [NOTE: We haven't yet justified the existence of
-  such a set...]. For any $q in V$, either $h_0 (q) > 0$ or $d (h_0)_q$ is nonzero, since there
+  $V backslash C_0$ contains no critical points. For any $q in V$, either $h_0 (q) > 0$ or $d (h_0)_q$ is nonzero, since there
   were no critical points. This implies that 
 
   $
@@ -2597,19 +2704,60 @@ $d h_v_q Phi (v_q, F_q)$ are equivalent, our CBF theory translates immediately.
   substituting the above into 
   $d / (d t)|_(t = 0) h(dot(q)) = 
   (d(h_0)_q dot(q) - epsilon / 2 d / (d t) norm(e^A)^2)|_(t = 0)$.
-])
+], label: <lem-lemma-3>)
 
 The next lemma establishes that $h$ is indeed a CBF, provided that the unactuated distribution
 is not needed for configuration safety.
 
+One thing that we want to clarify: What exactly is a "smooth safety filter?" A definition
+of this term should clear things up...
+
 #theorem("h is a CBF", [
   Consider a SMCS $Sigma = (Q, g, V, cal(F))$. Let $h_0$ be a configuration safety 
   specification, and let $kappa in frak(X)(Q)$ be a smooth vector field as obtained from 
-  @lem-safety-filter. Then, for all $epsilon > 0$, $h$ from @eqn-CBF-from-safety-spec is a
-  CBF for $Sigma$ on $T D_0 subset T Q$, with the same $alpha in cal(K)_oo$ as on 
+  @lem-safety-filter. Suppose that $cal(U)_q Q subset ker d(h_0)_q$ for all 
+  $q in cal(D)_0$. Then, for all $epsilon > 0$, $h$ from @eqn-CBF-from-safety-spec is a
+  CBF for $Sigma$ on $T cal(D)_0 subset T Q$, with the same $alpha in cal(K)_oo$ as on 
   @lem-safety-filter.
 ], [
+  We will prove that 
+  $
+    sup_(F_q in cal(F)_q) dot(h) (v_q, F_q) > -alpha(h(v_q))
+  $
+  for all $v_q in T cal(D)_0$. 
 
+  Fix some $q in cal(D)_0$ and $v_q in T_q cal(D)_0$. We consider first the case where 
+  $(v_q - kappa_q)^(cal(A)) = 0$. Fix any $F_q in cal(F)_q$. As $v_q$ admits a unique 
+  decomposition $v_q = v_q^cal(A) + v_q^(cal(U))$, it must satisfy 
+  $v_q = kappa_q^cal(A) + v_q^cal(U)$. Now apply @lem-lemma-3. Since the actuated error 
+  $e^cal(A)$ is zero, the expression reduces to
+  $
+    dot(h)(v_q, F_q) = d(h_0)_q v_q,
+  $
+  and since $cal(U)_q Q subset ker d(h_0)_q$, we can see that 
+  $
+    dot(h)(v_q, F_q) = d(h_0)_q (kappa_q^cal(A) + v_q^cal(U)) = d(h_0)_q kappa^cal(A)_q
+    = d(h_0)_q kappa_q,
+  $
+  where the last equality just follows from writing 
+  $kappa_q = kappa_q^cal(A) + kappa_q^cal(U)$. Now by @lem-safety-filter, $kappa_q$ satisfies
+  $
+    dot(h)(v_q, F_q) = d(h_0)_q kappa_q > -alpha(h_0 (q)).
+  $
+  Now since $(v_q - kappa_q)^cal(A) = 0$, we have $h_0(v_q) = h_0(q)$. Replacing this in the
+  above equation completes the first case.
+
+  Now suppose $(v_q - kappa_Q)^cal(A) != 0$. Then there exists $F_q in cal(F)_q$ such that 
+  $chevron F_q ; (v_q - kappa_q)^cal(A) chevron.r != 0$. Since @lem-lemma-3 establishes
+  that $dot(h)(v_q, F_q)$ is affine in $F_q$, we must have that 
+  $
+    sup_(F_q in cal(F)_q) dot(h)(v_q, F_q) = + oo.
+  $
+  Hence we can in either case conclude that 
+  $
+    dot(h)(v_q, F_q) > -alpha(h_0(v_q))
+  $
+  for all $v_q in T cal(D)_0$, as we wanted.
 ], label: <thm-CBF-main>)
 
 Finally, we prove that under the circumstances of @thm-CBF-main, the set $C_0$ is actually
@@ -2621,8 +2769,46 @@ forward invariant.
   velocity $dot(q)(0) = dot(q)_0$ with $h(dot(q)_0) >= 0$, the trajectory 
   $dot(q) : I(dot(q)_0) --> T Q$ of the closed-loop system satisfies $q(t) in C_0$ for all
   $t in I_(>= 0)(dot(q)_0)$.
-], [])
+], [
+  We'll apply @thm-forward-invariance, with $X = X_F$ as our vector
+  field and $M = T Q$ as the state manifold, and $cal(D) = T cal(D)_0$. Now we have proved the
+  barrier inequality, so (ii) applies and $h(dot(q_0)) >= 0$ implies that $h(dot(q)(t)) >= 0$
+  for all $t in I_(t >= 0)(dot(q))$. Since $h_0(q) >= h(v_q)$ for any $v_q in T Q$ basically
+  by definition, we conclude $h_0(q(t)) >= h(dot(q)(t)) >= 0$ for all 
+  $t in I_(t >= 0)(dot(q))$.
+])
 
+Now we can apply the theory of safety filters that we described in @subseq-safety-filters,
+with only minor modifications. To see this, recall that we may write $dot(h)$ as 
+$
+  dot(h)(v_q, F_q) = (d h_0)_q (v_q) + 
+  underbrace((epsilon chevron e_q^cal(A), nabla_v_q kappa_q + "grad" V_q - (nabla_v_q pi_cal(A) (e_q)) chevron.r), =: c(v_q)) 
+  - epsilon chevron F_q ; e^cal(A) chevron.r,
+$
+hence $dot(h)$ is affine in $F_q$. Now we can define a metric on the fiber $cal(F)_q$
+as follows: 
+$
+  g_cal(F)(F_q, H_q) = g(F_q^sharp, H_q^sharp),
+$
+this is know as the _dual metric_ on $cal(F) subset T^* Q$. We can then see that 
+$chevron F ; e^cal(A) chevron.r = g_cal(F)(F, (e^cal(A))^flat)$.
+
+Now suppose we are given some desired control force $F_d$.
+With this simpler form, we can consider the optimization program
+$
+  F_"QP"(v_q) = "argmin"_(F in cal(F)_q) norm(F - F_d (v_q))^2 "st." 
+  dot(h)(v_q, F) >= -alpha(h(v_q)).
+$
+This is completely analogous to the CBF-QP we defined in @subseq-safety-filters, and the 
+closed-form solution also carries over exactly, since the proof there only involved the
+usage of Cauchy-Schwarz on the fibers. The only difference is that $c$ replaces $f$, 
+and $-epsilon (e^cal(A))^flat$ replaces $G^* nabla h$. Thus we get the expression
+(and safety filter)
+$
+  F_"QP" = F_d - epsilon lambda_"QP" (a, b) (e^cal(A))^flat,
+$
+where $a(v_q) = alpha(h(v_q) + dot(h)(v_q, F_d (v_q)))$, and 
+$b(v_q) = epsilon^2 norm(e^cal(A))^2_g$.
 
 == Simulation <sec-simulation>
 
@@ -2630,6 +2816,93 @@ We will continue the simulation example of the satellite as free rigidbody in 3D
 now with some control inputs and safety constraints.
 
 We may need to do a little bit of gluing to get from SMCS on Lie group to SMCS...
+
+Let us start by defining the SMCS associated to the satellite model. In this case we will
+choose $Q = "SO"(3)$, representing the orientation of the satellite. 
+Now let $q(t) = R(t)$ be 
+some curve in $"SO"(3)$. Then $R^T R = I$, so differentiating and using the product rule tells 
+us that $dot(R)^T R = -R^T dot(R) = hat(Omega)$, and this $Omega in RR^3$ is the _body
+angular velocity_.
+
+(Move this around? It should be clear when we use $Omega$ for jsut a general velocitym
+and when we use it for the actual curve...)
+
+By our discussion in
+@subsec-lie-groups, we have
+$T Q tilde.equiv "SO"(3) times RR^3 tilde.equiv "SO"(3) times frak("so")(3)$. 
+An isomorphism $T_R "SO"(3) tilde.equiv T_I "SO"(3)$ can be obtained
+by viewing elements of $T_R "SO"(3)$ as being of the form $R hat(Omega)$, and then 
+mapping into $T_I "SO"(3)$ via left translation along $R^(-1)$. We'll define an inertia
+matrix $J = "diag"(J_1, J_2, J_3)$ with $J_1 = J_2 = J$. 
+This leads to the following nice expression of the kinetic energy metric:
+$
+  g_R (R hat(Omega), R hat(W)) = Omega^T J W,
+$
+We consider the satellite to be unaffacted by any gravitational field, and hence the 
+potential energy function is just $V = 0$. As for the forces, we consider a satellite 
+actuated along only the body-fixed $e_1$ and $e_2$-axes. Mathematically this means that 
+$cal(F) = "span"{f^1, f^2}$, where $f_a$ for $a = 1, 2$ are defined at a point 
+$R in "SO"(3)$ by $f^a_R (R hat(Omega)) = Omega_a$. Hence we can write any control force 
+$F : "SO"(3) times RR^3 --> "span" {f_1, f_2}$ as $tau_1 f^1 + tau_2 f^2$, 
+where $tau_1, tau_2$ be in $C^oo ("SO"(3))$. Then at a point $R in "SO"(3)$, $F$
+is just given by $F_R(R hat(Omega)) = t_1 Omega_1 + tau_2 Omega_2 = tau^T Omega$, for
+$
+  tau = vec(tau_1, tau_2, 0).
+$
+
+Now we write down the equations of motion. Let $F = tau_1 f^1 + tau_2 f^2$. Computing
+the 
+
+We have that $q : I --> "SO"(3)$ via $q(t) = R(t)$, and 
+$dot(q)(t) = dot(R)(t) = R hat(Omega)(t)$. Let us compute 
+$
+  nabla_dot(q) dot(q) = D_t dot(q),
+$
+since $dot(q)$ actually comes from a vector field 
+$
+  sum_i Omega_i (t) (e_i)_L (R(t)),
+$
+where $(e_i)_L$ are the left invariant vector fields induced by the standard basis. We can
+compute the covariant derivative now, using the [theorem with properties that we need]"
+$
+  D_t dot(q) &= sum_i D_t (Omega_i (t) (e_i)_L (R(t))) \
+  &= sum_i dot(Omega_i)(t) (e_i)_L (R(t)) + Omega_i (t) nabla_(dot(q)(t)) (e_i)_L 
+$
+and using the properties of derivative along a curev and lie algebra and all that,
+as well as identifying the lie barcket of $frak("so")(3)$ with the 
+cross product, we get
+$
+  nabla_dot(q) dot(q) = dot(Omega)(t) + J^(-1) (Omega times J Omega)
+$
+(this requires a lot more detials of coruse)
+
+This shows that the equations of motion @eqn-SMCS-eqns-of-motion reduce to the standard
+Euler-Lagrange equations:
+
+$
+  dot(R) = R hat(Omega), quad J dot(Omega) + Omega times J Omega = tau.
+$
+(only need to justify that $F^sharp = J^(-1) tau$). That's good, it makes some sense!!
+
+Let us now describe the actuation geometry in an explicit way.
+
+The unactuated distribution should be the coannihilator of $cal(F)$, and under some
+identifications this is just ${Omega : tau^T Omega = 0 forall tau} = "span" e_3$. Then
+the actuated distribution is $U^perp = "span"{e_1, e_2}$. The projection maps are given
+by $pi^A = P = "diag"(1, 1, 0)$ and $pi_U = "diag"(0, 0, 1)$. The musical isomoprphisms
+are 
+$
+  vec(Omega_1, Omega_2, 0)^flat = "whatever",
+$
+so let's just start considering the safety specification. We use the same one as they used in 
+the papaer, i.e. 
+$
+  h_0(R) = e_3^T R e_3 - cos(theta_"safe"),
+$
+and then we can compute the differential as follows. Recall that it could be computed
+by looking at the tangent vector of a curve that is tangent at that point (?)
+
+This lets us do ... something.
 
 #pagebreak()
 
@@ -2639,7 +2912,7 @@ The theory of CBFs has been extended to abstract manifolds, and the backstepping
 for generating them has been explained in detail. We also demonstrate the theory uding
 an example.
 
-We use @semialgebraic and @bundles.
+We use @bundles.
 
 #pagebreak()
 

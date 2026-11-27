@@ -22,6 +22,9 @@
 
 #let statement-counter = counter("statement")
 
+
+
+
 #let statement(title: "", type: "Theorem", label: none, ignoreProof: false, italicContent: true, boxed: false, content, proof) = {
   statement-counter.step()
 
