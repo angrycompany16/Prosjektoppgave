@@ -255,8 +255,8 @@ Deadline is in December, so check the exact date and triage with the P0s first.
 ## 9. Section 5.5: simulation (currently 2 lines)
 
 - [ ] **[P0]** Concrete setup:
-  - [ ] Plant: satellite on $SO(3)$ with $\dot R=R\hat\Omega$, $I\dot\Omega+\Omega\times I\Omega=\tau$ (eq 62–63). Give numerical $I=\mathrm{diag}(J_1,J_2,J_3)$.
-  - [ ] Inputs: which $f^a$ (fully actuated, then one underactuated case to show $A\ne T_qQ$).
+  - [x] Plant: satellite on $SO(3)$ with $\dot R=R\hat\Omega$, $I\dot\Omega+\Omega\times I\Omega=\tau$ (eq 62–63). Give numerical $I=\mathrm{diag}(J_1,J_2,J_3)$.
+  - [x] Inputs: which $f^a$ (fully actuated, then one underactuated case to show $A\ne T_qQ$).
   - [ ] Safety spec $h_0$ on $SO(3)$, e.g. keep a body axis $b$ at least angle $\theta$ away from a fixed spatial direction $s$: $h_0(R)=\cos\theta_{\max}$-type function. Check zero is a regular value, compute $\operatorname{grad}h_0$ in the left-invariant frame, and check the Thm 5.4.103 hypothesis ($dh_0|_U=0$).
   - [ ] Nominal controller $\kappa_0$ / desired force (geometric PD on $SO(3)$) that *violates* the constraint without the filter.
   - [ ] Construction of $\kappa$ (Lemma 5.4.101), then $h$ with chosen $\varepsilon,\alpha,\delta$.

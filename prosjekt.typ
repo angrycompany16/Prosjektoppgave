@@ -2902,7 +2902,35 @@ $
 and then we can compute the differential as follows. Recall that it could be computed
 by looking at the tangent vector of a curve that is tangent at that point (?)
 
+There is a nice way to compute the differential of a smooth map $f : Q --> RR$, that is
+choose a path $gamma$ starting in your point $p$, with velocity $v$ (this computes 
+$(d f)_p (v)$). Then we have 
+$
+  (d f)_gamma(0) (gamma'(0)) = evaluated(d/(d t))_(t=0) f(gamma(t)).
+$
+
+So pick soem curve $R(T)$ st.
+$R(0) = R$ and $dot(R)(0) = R hat(Omega) = v$. Then 
+
+$
+  (d h_0)_R (R hat(Omega)) = e_3^T dot(R) e_3 = e_3^T R hat(Omega) e^3.
+$
+
+manipulations yield
+$
+  d h_0 (v) = w_1 Omega_2 - w_2 Omega_1.
+$
+
+We can now do more stuff to obtain 
+$
+  h(R, Omega) = w_3 - c - (epsilon J_perp) / 2 (e_1^2 + e_2^2).
+$
+
+WOW! The PD controller is not SImple!!!
+
 This lets us do ... something.
+
+Let's simulate...
 
 #pagebreak()
 
