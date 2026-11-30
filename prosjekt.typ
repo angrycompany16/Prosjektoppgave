@@ -1,5 +1,7 @@
 #import "conf.typ" as conf: statement, definition, remark, example, proposition, note, setup, theorem, namedproposition, problem, lemma, corollary, proofcorollary, evaluated
 // #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
+#import "@preview/cetz:0.5.3"
+#import "images/vector-fields.typ" : fig_vector_fields
 #set document(
   title: [Geometric mechanics and control barrier functions]
 )
@@ -27,6 +29,8 @@
   weight: "semibold",
 )
 #show heading: smallcaps
+
+#show link: set text(font: "DejaVu Sans Mono", size: 0.85em)
 
 #pagebreak()
 #outline()
@@ -66,10 +70,8 @@
   model for a nonlinear control system, where the geometry of the state and input spaces
   is accounted for in a proper, rigorous way. This sees applications in, for instance, robotics
   and aerospace engineering, where the state space is most naturally considered as a manifold
-  (or possibly a Lie group).
-
-  @bundles generalizes Control Barrier Functions to the geometric case, and provides basic
-  tools for generating such functions. 
+  (or possibly a Lie group). @bundles generalizes Control Barrier Functions to the geometric 
+  case, and provides a backstepping method for generating CBFs for mechanical systems. 
 
   This thesis is organized as follows: We start by introducing fundamental notions from
   differential geometry. In the interest of not writing a textbook, we shall be very brief 
@@ -78,7 +80,9 @@
   on a little bit less ad hoc. Following this, we will (very briefly) introduce the classical
   Euclidean theory of control barrier functions. The last section ties together all the
   preceeding theory, generalizing the CBF theory from @sec-classical-cbf in the 
-  language of @sec-prelims and @sec-geometric-mechanics.
+  language of @sec-prelims and @sec-geometric-mechanics. The thesis ends with a simulated 
+  example: We consider an underactuated satellite, derive computable expressions for the 
+  equations of motion, and simulate these numerically using Python.
 
   Finally, a word on motivation: To many people this framework may seem like a 
   complete mess of abstract and unnecessary nonsense. Indeed, when doing practical simulations
@@ -94,7 +98,6 @@
   arises due to the so-called _holonomy_ of the connection. Unfortunately we cannot discuss 
   this in any detail in this thesis, but the interested reader may have a look at chapter
   9 of @gauge_theory_of_the_falling_cat, although it is very technical. 
-
 ]
 
 #set heading(numbering: "1.") 
@@ -112,6 +115,8 @@ $A - B$, both meaning ${a in A | a in.not B}$.
 All our manifolds will be real, which also means that unless explicitly stated otherwise,
 any vector spaces will be taken over $RR$.
 
+$cal(C)$ will denote a safe set, while $cal(D)$ will be an open neighbourhood around it.
+
 #pagebreak()
 
 #set math.equation(numbering: "(1.1)")
@@ -126,7 +131,8 @@ of topological spaces, Hausdorff spaces, etc. We must also assume a very small a
 abstract algebra from the reader: We have to talk about groups, homomorphisms and 
 group actions, moreover we will occasionally encounter _rings_ and _modules_. However,
 no deep knowledge beyond the definitions will be required, so the reader can easily
-look these terms up whenever they occur.
+look these terms up whenever they occur. Ere long, these abstract notions shall become
+concrete geometric objects!
 
 In the interest of somewhat limiting the length of this thesis, there will mostly be 
 definitions and constructions, without too many actual computations or results. 
@@ -1221,6 +1227,8 @@ $frak(X)(gamma) = {"smooth maps " V : I --> T M | V(t) in T_gamma(t) M "for all"
 We say that $V in frak(X)(gamma)$ is _extendible_ if there is a vector field $tilde(V)$ 
 such that $V(t) = tilde(V)_gamma(t)$. 
 
+#fig_vector_fields
+
 #theorem("Covariant derivative along a curve", [
   Let $nabla$ be a connection in $T M$. For each smooth curve $gamma : I --> M$, the 
   connection determines a unique operator 
@@ -1815,57 +1823,6 @@ metric, which again comes from the inner product on $frak(g)$.
 
 This needs some more motivation and clarification...
 
-== Example: The satellite
-
-We use the model of a free rigidbody with a fixed centerpoint.
-
-To view it as a simple mechanical system, we begin with the configuration space, which we 
-remember is $G = "SO"(3)$. Then the Lie algebra $frak(g)$ is just $frak("so")(3)$, the 
-Lie algebra of skew-symmetric matrices with matrix commutator as Lie bracket. 
-
-We need to obtain an inner product on $frak("so")(3)$. To achieve this, we recall
-the inertia tensor from  @def-inertia-tensor, and (under the identification 
-$frak("so")(3) tilde.equiv RR^3$), choose the inner product 
-
-$
-  chevron omega, eta chevron.r = omega^T [I] eta
-$
-
-TODO: Show that if the rigidbody has principal axes aligned with the body reference frame
-axes. Then the matrix representation looks like 
-
-$
-  [I] = [I^flat] = mat(J_1, 0, 0; 0, J_2, 0; 0, 0, J_3).
-$
-(It's not entirely clear why the $flat$ map looks like this, but then again we haven't even 
-defined this map yet...)
-
-Some "Straight forward" computations show that the restricted Levi-Civita connection to 
-$frak(g)$ is (as in @prop-closed-form-connection)
-
-$
-  (nabla_hat(v) hat(w))^or = 1/2 v times w + 1 / 2 [I]^(-1) (v times [I]w + w times [I]v).
-$
-
-The kinematic equation for the trajectory $t |-> R(t)$ is 
-
-$
-  dot(R)(t) = R(t) hat(Omega)(t),
-$
-
-where $t |-> Omega(t)$ is the body angular velocity. The Euler-Poincaré equations describing
-the trajectory are 
-
-$
-  dot(Omega)(t) + [I]^(-1) (Omega(t) times [I] Omega(t)) = [I]^(-1) tau(t).
-$
-
-We need to flesh this out more!
-
-Let us simulate this in python. 
-
-Simulation pretty much done!!
-
 #pagebreak()
 
 = Control Barrier Functions in the classical setting <sec-classical-cbf>
@@ -2032,7 +1989,8 @@ state.
 
 Next we define the notion of control barrier functions on nonlinear goemetric control systems.
 
-We consider a set $cal(C)$ defined by some smooth function $h in C^oo (M)$,
+We consider a set $cal(C)$ defined as the superlevel set of some smooth function 
+$h in C^oo (M)$,
 
 $
   cal(C) = {p in M | h(p) >= 0}.
@@ -2066,15 +2024,46 @@ but for our purposes this simpler version will be sufficient.
 
 #proposition([
   Let $X$ be a smooth vector field on $RR^n$, and let $g : RR^n --> RR$ be a smooth map.
-  If zero is a regular value for $g$, then write $M = g^(-1) (RR_(>=0))$. We have that $M$ 
-  is forward invariant for $X$ 
-  if $chevron X_p, nabla g(p) chevron.r <= 0$ for every $p in M$.
+  If zero is a regular value for $g$, then write $F = g^(-1) (RR_(>=0))$. We have that $F$ 
+  is forward invariant for $Y$ 
+  if $chevron Y_p, nabla g(p) chevron.r >= 0$ for every $p in partial F$.
 ], [
   Example 4.1.29 and Theorem 4.1.28 from @manifolds_tensor_analysis.
 ], label: <cor-nagumo>)
 
 Note that here the inner product notation is just the inner product in Euclidean 
-space.
+space. In fact, the result generalizes to locally Lipschitz $X$.
+
+We will use a lemma derived from this. Since we could not find a reference, we give a full
+proof.
+
+#lemma([
+  Let $g in C^oo (RR^n)$ have $0$ as a regular value, and write $F = g^(-1) (RR_(>=0))$.
+  Let $Y$ be a locally Lipschitz vector field on $RR^n$ with flow $phi_t$, and let 
+  $V subset RR^n$ be open with 
+  $
+    d g_x (Y_x) >= 0 quad forall space x in g^(-1) (0) inter V.
+  $
+  Then for every $x_0 in F inter V$ there is an $epsilon > 0$ such that 
+  $phi_t (x_0) in F inter V$ for all $t in [0, epsilon)$.
+], [
+  Choose $delta > 0$ such that $overline(B_(2 delta) (x_0)) subset V$. Let 
+  $chi : RR^n --> [0,1 ]$ be a smooth bump function which is $1$ on $B_delta (x_0)$ and 
+  has $"supp"(chi) subset B_(2 delta)(x_0)$. Define $tilde(Y) = chi Y$, extending by 
+  zero outside $V$. Now $tilde(Y)$ is locally Lipschitz, and it satisfies the condition
+  in @cor-nagumo since 
+  $
+    d g_x (tilde(Y)_x) = chi(x) d g_x (Y_x) >= 0,
+  $
+  and is zero outside $V$. Note that $d g_x (tilde(Y)_x) = chevron tilde(Y)_x, nabla g(x)$.
+  Thus $F$ is forward invariant, and by continuity of $t |-> phi_t (x_0)$, there exists 
+  $epsilon > 0$ such that $phi_t (x_0) in B_delta (x_0)$ for all $t in [0, epsilon)$. 
+  On $B_delta (x_0)$, $tilde(Y) = Y$, so $t |-> phi_t (x_0)$ is an integral curve of 
+  $tilde(Y)$ starting at $x_0$. By uniqueness it must agree with the flow of $tilde(Y)$
+  at $x_0$, and since the latter remains in $cal(C)$, we conclude that the former must
+  as well. Thus $phi_t (x_0) in F inter B_delta (x_0) subset F inter V$ for 
+  $t in [0, epsilon)$.
+], label: <lem-nagumo>)
 
 Using this, we can define some nice sufficent conditions for a set $cal(C)$ defined as above to 
 be forward invariant. 
@@ -2091,31 +2080,22 @@ be forward invariant.
     for which $d h_p (X_p) >= - alpha(h(p))$ for all $p in cal(D)$.
 ], [
 
-  i): To start, apply @cor-nagumo to the closed subset $F = h^(-1) (RR_(>= 0))$, so that $F$
-  is forward-invariant iff. $chevron xi, X_p chevron.r >= 0$ for all $xi$ in the normal cone.
-  The normal cone of $F$ is just $d h_p$ (why??????), so we see that if $V$ is an open 
-  subset of $RR^n$ and
-  $d h_p (X_p) >= 0$
-  in $V$, then we can find $epsilon > 0$ for which
-  $phi_t (x) in M inter V$ for all $t in [0, epsilon)$. One way to see this is as follows:
-  Let $delta > 0$ satisfy $B_delta (x_0) subset V$, then since 
-  $lim_(t -> oo) norm(phi_t (x_0) - x_0) = 0$ (it must, but continuity), we may find some 
-  small $epsilon > 0$ with $norm(phi_t (x_0) - x_0) < epsilon$. Since $B_delta (x_0) subset V$,
-  we get the desired $epsilon$.
-
-  Now we use this to prove the result. Since any integral curve of $X$ starting in and leaving
+  i): Since any integral curve of $X$ starting in and leaving
   $cal(C)$ must cross $partial cal(C)$, it is sufficient to prove that for any 
   $p_0 in partial cal(C)$, there is an $epsilon > 0$ for which $phi_t (p_0) in cal(C)$ for all
-  $t in [0, epsilon)$. Fix any $p_0 in partial cal(C)$; then $h(p_0) = 0$. Since zero is a
+  $t in [0, epsilon)$.
+
+  Fix any $p_0 in partial cal(C)$; then $h(p_0) = 0$. Since zero is a
   regular value of $h$, there is a chart $(V, phi = (x^i))$ of $M$ for which $phi(p_0) = 0$
   and $cal(C) inter V = {(x^1, ..., x^n) in V | x^n >= 0}$, in other words a chart
-  where the last coordinate $x^n$ shares the same sign (locally) as $h$.
+  where the last coordinate $x^n$ shares the same sign (locally) as $h$. This is 
 
   To see that this is the case requires a small amount of work. First, we can always pick 
   a chart $(U, phi)$ with $phi(p_0) = 0$. Fix such a chart, and write 
   $hat(h) := h compose phi^(-1)$ for the composition $RR^n --> RR$. 
-  Let us note that $d hat(h)_0 != 0$, since $h$ is a submersion, so $d h_p != 0$ and $phi$ is a 
-  diffeomorphism, so it certainly has $d phi != 0$. Thus some partial is nonzero, say
+  Let us note that $d hat(h)_0 != 0$, since $0$ is a regular value, 
+  so $d h_p != 0$ and $phi$ is a 
+  diffeomorphism, so $d phi$ is invertible. Thus some partial is nonzero, say
   $(partial hat(h)) / (partial y^n) |_0 != 0$. Now define 
   $
     Psi(y^1, ..., y^n) = (y^1, ..., y^(n - 1), hat(h) (y)).
@@ -2123,46 +2103,54 @@ be forward invariant.
   The Jacobian at $0$ must be a triangular matrix of the form 
   $
     J_Psi = mat(
-      1, 0, ..., (partial hat(h)) / (partial y_1)|_0, ;
-      0, 1, ..., (partial hat(h)) / (partial y_2)|_0, ;
+      1, 0, ..., 0, ;
+      0, 1, ..., 0, ;
       dots.v, dots.v, dots.down, dots.v ;
-      0, 0, ..., (partial hat(h)) / (partial y_n)|_0;
+      evaluated((partial hat(h)) / (partial y_1))_0, 
+      evaluated((partial hat(h)) / (partial y_2))_0, ..., 
+      evaluated((partial hat(h)) / (partial y_n))_0;
     ).
   $
   This matrix is triangular, with the last diagonal entry being nonzero. Hence it is 
   invertible, and by the inverse function theorem from calculus, $Psi$ is a diffeomorphism
   from a neighbourhood $V in.rev p_0$ of $0$ onto a neighbourhood of $0$. Hence, set 
   $psi = Psi compose phi$ on $V$. This is a new chart for $M$, and by construction
-  $x^n = hat(h) compose (Psi^n) = h compose (phi^(-1))^n compose phi^n = h$. Hence on $V$,
-  $cal(C) inter V = {h >= 0} = {x^n >= 0}$.
+  $x^n compose psi = Psi^n compose phi = hat(h) compose phi = h$. Hence on $V$,
+  $psi (cal(C) inter V) = phi(V) inter {h >= 0} = {x^n >= 0}$.
 
   Hence, let $overline(h) = h compose psi^(-1)$ and 
-  $overline(X) = d psi_p (X_(psi^(-1)(p)))$ be 
+  $overline(X) = d psi_(psi^(-1) (x)) (X_(psi^(-1)(x)))$ be 
   local representations of $h$ and $X$ (the local representation of $X$ is nothing but the
-  pushforward of the vector field). We compute 
+  pushforward of the vector field). If $x in psi(partial cal(C)) inter psi(cal(V))$,s we
+  can compute 
 
   $
     d h_p (X_p) &= d(overline(h) compose psi)_p (X_p) \
       &= d overline(h)_(psi(p)) (d psi_p (X_p)) \
       &= d overline(h)_x (overline(X)_x) \
       &= sum_(i = 1)^n (partial overline(h)) / (partial x^i) overline(X)^i (x) \
-      &= overline(X)^n (x).
+      &= evaluated((partial overline(h)) / (partial x))_x overline(X)^n (x).
   $
 
-  Hence the condition $d h_p (X_p) >= 0$ for all $p in partial cal(C)$ implies that 
-  $
-    overline(X)^n (x) >= 0
-  $
-  which somehow means that we get the desired result from the corollary 
-  (needs some sharpening...)
+  Now by the assumption on $d h_p (X_p)$ and @lem-nagumo, we have that there exists an 
+  $epsilon > 0$ so that $phi_t (p_0) in cal(C)$ for all $t in [0, epsilon)$. Hence $cal(C)$
+  is forward invariant for $X$. 
 
-  $p in psi(partial cal(C)) inter psi(V)$. We conclude that there exists $epsilon > 0$
-  for which $phi_t (p_0) in cal(C)$ for all $t in [0, epsilon)$ by Nagumo. This in turn
-  implies that $cal(C)$ is forward invariant for $X$.
+  Now suppose (ii) holds. Let $phi_t^cal(D)(p_0)$ be the flow of the restriction 
+  $X|_cal(D)$ of $X$ to $cal(D)$, and let $I^cal(D)(p_0)$ be its maximal interval of 
+  existence. Define $y(t) = h(phi_t^cal(D)(p_0))$, by the chain rule 
+  $dot(y)(t) = d h_p (X_p)$ at $p = phi_t^cal(D)(p_0)$. The hypothesis tells is then that 
+  $dot(y) >= alpha(y)$, $y(0) = h(p_0) >= 0$. Now apply the comparison lemma (lemma 3.4) in
+  @khalil to the system $dot(z) = -alpha(z)$, $z(0) = 0$. It is easy to see that 
+  $z(t) >= 0 space forall space t$, and hence $y(t) >= 0$ as well. Hence 
+  $h(phi_t^cal(D)(p_0)) >= 0$ for all $t$, and since $p_0$ was arbitrary, we conclude that 
+  $phi^cal(D)_t (p_0)$ remains in $cal(C)$ for any $p_0 in cal(C)$. Uniqueness of flows
+  then tells us that $phi_t^cal(D)(p_0) = phi_t (p_0)$ for all $t in I_(>= 0)(p_0)$, from
+  which we conclude forward invariance of $cal(C)$. 
 ], label: <thm-forward-invariance>)
 
 Now let $Sigma$ be a nonlinear control system. For any controller $kappa$, the closed-loop
-system $Phi compose kappa$ is a vector field on $M$. Thus, id we can design a controller 
+system $Phi compose kappa$ is a vector field on $M$. Thus, if we can design a controller 
 which satisfies either of the conditions of @thm-forward-invariance, then $cal(C)$ will be
 an invariant set for the closed-loop system. This is the motivation for the following, 
 geometric definition of a CBF.
@@ -2181,21 +2169,21 @@ geometric definition of a CBF.
   CBF for $cal(D)$. 
 ], label: <def-CBF>)
 
-It is not immediately obvious why this should give a controller satisfying the conditions of
-@thm-forward-invariance, but it is in fact the case:
-
-#proposition([
-  Given a CBF $h$ as in @def-CBF, there exists for all $p in cal(D)$ an input $u_p$ satisfying
-  either condition (i) or (ii) of @thm-forward-invariance.
-], [
-  Guess we need to think...
-
-  Actually, this should be easy!
-])
+The definition of CBF gives us inputs $u_p$ satisfying the condition 
+$
+ d h_p Phi (u_p) > -alpha(h(p))
+$ 
+for each $p in cal(C)$. This is reminiscent of the condition in @thm-forward-invariance,
+and we can actually say more: If $kappa$ is a locally Lipschitz controller on 
+$cal(D)$ such that the condition in @def-CBF is satisfies for each $kappa(p)$, then part
+(ii) of @thm-forward-invariance applies, and $cal(C)$ is forward invariant. The problem is 
+that just by finding $u_p$ that satisfy this condition, we don't automatically get something
+that is _locally Lipschitz_. As in the Euclidean case, control-affine systems will 
+simplify ours systems enough to provide locally Lipschitz controllers.
 
 == Control-affine systems and safety filters <subseq-safety-filters>
 
-As in the Euclidean case, general nonlinear systems are usually far too unweildy to work with
+As in the Euclidean case, general nonlinear systems are often too unweildy to work with
 in practice. When we restrict the map $Phi$ to be affine on fibers, we obtain the notion of 
 a control-affine system.
 
@@ -2225,7 +2213,12 @@ $
   Phi_p (u_p) = f_p + G_p (u_p).
 $
 Hence we obtain a valid generalization of the control-affine system as we saw it in Euclidean 
-space.
+space. Notice that $G_p : U_p --> T_p M$ is a linear map, and if the systems are metric
+we have an inner product on both of these, meaning we can consider the adjoint $G_p^*$ which
+is defined to be (at each $p in M$), the unique linear map such that
+$
+  chevron v_p G_p u_p chevron.r_M = chevron G_p^* v_p, u_p chevron.r_U.
+$
 
 Now let us consider the procedure of creating a safe input from a possible unsafe one, given
 a valid CBF. We recall from @prop-CBF-QP that this was obtained by solving a quadratic
@@ -2298,15 +2291,15 @@ global analytic solution exists for this problem, which we will now describe.
   By adding and subtracting $nabla h_p, G_p kappa(p)$, we can rewrite this as
   $
     chevron nabla h_p, G_p (u_p - kappa(p)) chevron.r_M >= -a(p) \
-    <==> chevron nabla G_p^* nabla h_p, u_p - kappa(p) chevron.r_U >= -a(p).
+    <==> chevron G_p^* nabla h_p, u_p - kappa(p) chevron.r_U >= -a(p).
   $
   Since $-a(p) > 0$, we can square both sides to get 
   $
-    chevron nabla G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 >= a(p)^2.
+    chevron G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 >= a(p)^2.
   $
   By the Cauchy-Schwarz-Bunyakovski inequality, we have 
   $
-    a(p)^2 <= chevron nabla G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 
+    a(p)^2 <= chevron G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 
     <= norm(G_p^* nabla h_p)_U^2 norm(u_p - kappa(p))_U^2,
   $
   so dividing through by $norm(G_p^* nabla h_p)_U^2$ gives the bound
@@ -2516,7 +2509,7 @@ formalism that we have now set up.
 
 #definition("(Un)actuated distribution", [
   Let $Sigma$ be an SMCS. The _unactuated distribution_ $U Q$ of $Sigma$ is the coannihilator
-  of the input distribution. Explicitly, 
+  of the input codistribution. Explicitly, 
   $
     U_q Q = {v_q in T_q Q | chevron F_q ; v_q chevron.r = 0 quad forall F_q in cal(F)_q}.
   $
@@ -2632,7 +2625,7 @@ the single integrator on $Q$.
   since if $h_0 (q) > 0$ we may pick $v_q = 0$, and otherwise $(h_0)_q$ is nonzero, meaning
   that we can choose the LHS arbitrarily large. Thus $h_0$ is a CBF on the single integrator.
   Then @cor-safety-filter gives a smooth safety filter $kappa_"HS"^Q$ with a non-strict barrier
-  inqueliaty on an open sert $D_0 supset C_0$, namely
+  inqueliaty on an open set $D_0 supset C_0$, namely
   $
     d h_p kappa_"HS"^Q (p) >= -alpha(h(p)).
   $
@@ -2686,8 +2679,8 @@ $d h_v_q Phi (v_q, F_q)$ are equivalent, our CBF theory translates immediately.
   under a control force $F$ with $F(v_q) = F_q$, such that $dot(q)(0) = v_q$. We have
   by @thm-metric-connection-property and @lem-cov-derivative-tensor-field that 
   $
-    d / (d t) 1/2 norm(e^A)^2 &= d / (d t) 1/2 chevron e^A, e^A chevron.r = \
-    &= chevron e^A, nabla_dot(q)(e^A) chevron.r = \
+    d / (d t) 1/2 norm(e^A)^2 &= d / (d t) 1/2 chevron e^A, e^A chevron.r  \
+    &= chevron e^A, nabla_dot(q)(e^A) chevron.r  \
     &= chevron e^A, (nabla_dot(q)e)^A + (nabla_dot(q) pi_A)(e) chevron.r.
   $
   Now apply linearity $(nabla_dot(q) e = nabla_dot(q) dot(q) - nabla_dot(q) kappa_q)$ to get
@@ -2708,9 +2701,6 @@ $d h_v_q Phi (v_q, F_q)$ are equivalent, our CBF theory translates immediately.
 
 The next lemma establishes that $h$ is indeed a CBF, provided that the unactuated distribution
 is not needed for configuration safety.
-
-One thing that we want to clarify: What exactly is a "smooth safety filter?" A definition
-of this term should clear things up...
 
 #theorem("h is a CBF", [
   Consider a SMCS $Sigma = (Q, g, V, cal(F))$. Let $h_0$ be a configuration safety 
@@ -2794,7 +2784,7 @@ this is know as the _dual metric_ on $cal(F) subset T^* Q$. We can then see that
 $chevron F ; e^cal(A) chevron.r = g_cal(F)(F, (e^cal(A))^flat)$.
 
 Now suppose we are given some desired control force $F_d$.
-With this simpler form, we can consider the optimization program
+With this simpler form, we can consider the optimization problem
 $
   F_"QP"(v_q) = "argmin"_(F in cal(F)_q) norm(F - F_d (v_q))^2 "st." 
   dot(h)(v_q, F) >= -alpha(h(v_q)).
@@ -2806,11 +2796,13 @@ and $-epsilon (e^cal(A))^flat$ replaces $G^* nabla h$. Thus we get the expressio
 (and safety filter)
 $
   F_"QP" = F_d - epsilon lambda_"QP" (a, b) (e^cal(A))^flat,
-$
-where $a(v_q) = alpha(h(v_q) + dot(h)(v_q, F_d (v_q)))$, and 
+$<eqn-final-safety-filter>
+where $a(v_q) = alpha(h(v_q)) + dot(h)(v_q, F_d (v_q))$, and 
 $b(v_q) = epsilon^2 norm(e^cal(A))^2_g$.
 
-== Simulation <sec-simulation>
+= Simulated example and results <sec-simulation>
+
+== Derivation of simulated equations
 
 We will continue the simulation example of the satellite as free rigidbody in 3D space,
 now with some control inputs and safety constraints.
@@ -2904,7 +2896,7 @@ by looking at the tangent vector of a curve that is tangent at that point (?)
 
 There is a nice way to compute the differential of a smooth map $f : Q --> RR$, that is
 choose a path $gamma$ starting in your point $p$, with velocity $v$ (this computes 
-$(d f)_p (v)$). Then we have 
+$(d f)_p (v)$). Then we have  (we should write down this as a proposition)
 $
   (d f)_gamma(0) (gamma'(0)) = evaluated(d/(d t))_(t=0) f(gamma(t)).
 $
@@ -2925,22 +2917,355 @@ We can now do more stuff to obtain
 $
   h(R, Omega) = w_3 - c - (epsilon J_perp) / 2 (e_1^2 + e_2^2).
 $
+But actually! We need to do even more stuff to obtain
+$
+  dot(h) = (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (e_1 a_1 + e_2 a_2) - 
+  epsilon(e_1 tau_1 + e_2 tau_2)
+$
 
-WOW! The PD controller is not SImple!!!
+Now we explain how to reduce this system ot a fully actuated one on $S^2$. There is a natural
+candidate for a map (i.e. variable change) that allows us to achieve this:
+$
+  R |-> R e_3.
+$
+This is a reasonable choice since the actuation geometry only allows us to rotate about the
+$e_1$ and $e_2$ axes. Indeed, we will show that this map induces an isomorphism 
+$
+  "SO"(3) slash "SO"(2) tilde.equiv S^2.
+$
+To show this, recall that our dynamics are given by 
+$
+  dot(R) = R hat(Omega), \
+  J dot(Omega) + Omega times J Omega = tau,
+$
+and hence consider the replacement 
+$
+  (R, Omega, tau) |-> (R S_theta S_theta^T Omega, S_theta^T tau) = (R', S', tau').
+$
+Now we examine the dynamics:
+$
+ dot(R') = dot(R) S_theta = R hat(Omega) S_theta = R S (S^T hat(Omega) S) = R' hat(S^T Omega).
+$
+This shows that $dot(R') = R' hat(Omega')$, provided we can show that 
+$S^T hat(Omega) S = hat(S^T Omega)$.
 
-This lets us do ... something.
+Now the hard part, which is proving the 2nd equation is invariant.
 
-Let's simulate...
+We need two facts.
+1. $S^T J S = J$. This follows from $J = "diag"(J_1, J_2, J_3)$ with $J_1 = J_2$.
+2. $S^T Omega times S^T Omega'= S^T (Omega times Omega')$.
+
+Then, with $Omega' = S^T Omega$, we get
+
+$
+  J dot(Omega') + Omega' times J Omega &= S^T (J dot(Omega)) + S^T Omega times S^T J Omega \
+  &= S^T (J dot(Omega) + Omega times J Omega) = S^T tau = tau'.
+$
+
+This shows that $(R', Omega', tau')$ solves the same equations as $(R, Omega, tau)$. Moreover,
+the actuation conditions are also the same: If 
+$
+  tau = vec(tau_1, tau_2, 0),
+$
+then 
+$
+  S^T tau = vec(*, *, 0),
+$
+meaning that $tau'$ has the same actuation conditions as $tau$. We conclude (we really should
+show that the control barrier function also reduces, but alas) that the map 
+$
+  "SO"(3) --> S^2
+$
+that we described above is 
+
+(NEed to know how to state this corfrectly)
+
+The map $R |-> R e_3$ descends to an isomorphism 
+$
+  "SO"(3) slash "SO"(2) tilde.equiv S^2,
+$
+and by what we just showed the dynamics are equivalent as well. Hence we can simulate the 
+differential equations by passing to $z = R e_3$, using a PD controller to obtain a nominal
+input, lift this input back to $"SO"(3)$, and apply it to our state. 
+
+Hence, we must describe the reduced dynamics of $z$. We start with 
+$
+  dot(z) = dot(R) e_3 = R hat(Omega) e_3 = R (Omega times e_3) = R vec(Omega_2, -Omega_1, 0).
+$
+Now differentiate $dot(z) = R (Omega times e_3)$. We get
+$
+  dot.double(z) &= dot(R) (Omega times e_3) + R (dot(Omega) times e_3) \
+  &= R [Omega times (Omega times e_3) + dot(Omega) times e_3].
+$
+We will now compute the expression inside the bracket. Using the double cross product rule,
+$
+  Omega times (Omega times e_3) = Omega Omega_3 - norm(Omega)^2 e_3.
+$
+Now we have 
+$
+  dot(Omega) times e_3 = vec(dot(Omega)_2, -dot(Omega)_1, 0),
+$
+and from $J dot(Omega) = tau - Omega times J Omega$,
+where $rho = (J_1 - J_3) / J_1$,
+$
+  dot(Omega)_1 = rho Omega_2 Omega_3 + tau_1 / J_1, \
+  dot(Omega)_2 = -rho Omega_1 Omega_3 + tau_2 / J_1. 
+$
+Putting these two expressions together, we obtain the following:
+$
+  dot(Omega) times e_3 = -rho Omega_3 vec(Omega_1, Omega_2, 0) + 
+  1 / J_1 vec(tau_2, -tau_1, 0).
+$
+But we are not quite done yet. We have that 
+$
+  z times dot(z) = R vec(Omega_1, Omega_2, 0), \
+  norm(dot(z))^2 = Omega_1^2 + Omega_2^2.
+$
+Finally, combining all these expressions with the one in the bracket yields
+$
+  dot.double(z) = (J_3 Omega_3) / J_1 (z times dot(z)) - norm(dot(z))^2 z + u,
+$
+with $u = 1 / J_1 R(tau_2, -tau_1, 0)$.
+
+It can be shown that this system is fully actuated, but (at least for now) we shall
+not go into a proof of this. We can also find an unsafe nominal PD controller as follows.
+Define $omega_d = z_d times dot(z)_d$, so that $dot(omega)_d = = z_d times dot(z)_d$.
+Moreover, define the projection onto $z$ by $P_z$, i.e. 
+$
+  P_z (u) = u - (z^T u)z,
+$
+and introduce the velocity error coordinate $e_v = v - omega_d times z$. Here $v = dot(z)$, 
+simply.
+Now we define the PD controller by 
+$
+  u_d = k_p P_z (z_d) - k_d e_v + dot(omega)_d times z + P_z (omega_d times v) - 
+    (J_3 Omega_3) / J_1 (z times v)
+$
+Instead of formally proving that this makes the system track $z_d$ stably, we instead
+use a computed example to illustrate its efficiency (this thesis has enough proofs as it
+is!). 
+
+Below is pseudocode explaining how the control algorithm is implemented, without
+any safety filter.
+
+```python
+# ---------- initial conditions ----------
+R[0]     = eye(3)
+Omega[0] = 0
+
+# ---------- feedback (no filter) ----------
+def compute_torque(i, R, Om):
+    z   = R[:, 2]                              # R e_3
+    v   = R @ [Om[1], -Om[0], 0]               # zdot = R (Om x e_3)
+    lam = J_3 * Om[2] / J_1
+
+    a_pd = Proj(z, Zd_all[i])                  # Proj corresponds to P_z
+    e_v  = v - cross(Wd_all[i], z)
+    u_d  = (k_p * a_pd - k_d * e_v
+            + cross(dWd_all[i], z)
+            + Proj(z, cross(Wd_all[i], v))
+            - lam * cross(z, v))
+
+    u_b   = R.T @ u_d
+    tau_d = [-J_1 * u_b[1],  J_1 * u_b[0]]
+    return append(tau_d, 0)
+
+# ---------- simulation loop ----------
+for i in range(n_steps - 1):
+    Ri, Om = R[i], Omega[i]
+    tau = compute_torque(i, Ri, Om)
+    Omega[i+1] = Om + delta * (I_inv @ (tau - cross(Om, I @ Om)))
+    R[i+1]     = norm_matrix(Ri + delta * Ri @ hat(Om))
+```
+
+The simulation output can be seen as a sphere plot in @fig-sphere-plot-unfiltered. It 
+is clear that the state variable (starting on the north pole of the sphere) tracks 
+the reference trajectory (the blue dotted line) excellently.
+
+#figure(
+  image("images/sphere-plot-unfiltered.svg", width: 100%),
+  caption: [Sphere plot showing how the system evolves over time.]
+)<fig-sphere-plot-unfiltered>
+
+The only remaining part is to find an explicit expression for the safety filter 
+@eqn-final-safety-filter. This is fairly easy, we need only use expressions we have 
+already derived. Recall that the safety filter was given by 
+$
+  F_"QP" = F_d - epsilon lambda_"QP" (a, b) (e^cal(A))^flat,
+$
+where $a(v_q) = alpha(h(v_q)) + dot(h)(v_q, F_d (v_q))$, and 
+$b(v_q) = epsilon^2 norm(e^cal(A))^2_g$.
+We have in our case 
+$
+  e^cal(A) =: e = vec(Omega_1 + mu w_2, Omega_2 - mu w_1).
+$(this should be derived carefully...)
+Hence $b = epsilon^2 norm(e)^2$.
+As for $a$, recall that we chose the $cal(K)^oo_e$ function $alpha(r) = gamma r$ for some
+chosen $gamma > 0$. Combine this with the expressions for $h$ and $dot(h)$ to get 
+$
+  a = gamma (w_3 - cos(theta_"safe") - (epsilon J_perp) / 2)
+  + (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (e_1 a_1 + e_2 a_2) 
+  - epsilon (e_1 tau_1 + e_2 tau_2)
+$
+Hence the full safety filter looks like 
+
+$
+  tau = cases(
+    tau_d &"if" a >= 0 "or" b = 0,
+    tau_d - a / b e quad &"otherwise"
+  )
+$
+
+Below is pseudocode for the filtered control algorithm. Only the new parts are highlighted.
+
+#[
+  #show raw.line: l => {
+    if l.text.contains("# NEW") { l }
+    else { text(fill: luma(170), l.text) }
+  }
+
+  ```python
+  # ---------- initial conditions ----------
+  R[0]     = eye(3)
+  Omega[0] = 0
+
+  # ---------- feedback ----------
+  def compute_torque(i, R, Om):
+      w   = R.T[:, 2]                        # NEW: w = R^T e_3
+      z   = R[:, 2]                          # z = R e_3
+      v   = R @ [Om[1], -Om[0], 0]           # zdot = R (Om x e_3)
+      lam = J_3 * Om[2] / J_1
+
+      # nominal geometric PD on S^2
+      a_pd = Proj(z, Zd_all[i])
+      e_v  = v - cross(Wd_all[i], z)
+      u_d  = (k_p * a_pd - k_d * e_v
+              + cross(dWd_all[i], z)
+              + Proj(z, cross(Wd_all[i], v))
+              - lam * cross(z, v))
+
+      u_b   = R.T @ u_d
+      tau_d = [-J_1 * u_b[1],  J_1 * u_b[0]]
+
+      # ---- safety filter ----
+      mu  = k / J_1                                              # NEW
+      e_1 = Om[0] + mu * w[1]                                    # NEW
+      e_2 = Om[1] - mu * w[0]                                    # NEW
+      h   = w[2] - cos(theta_safe) - epsilon * J_1 * 0.5 * (e_1**2 + e_2**2)   # NEW
+      a_1 = rho * Om[1] * Om[2] + mu * (w[2] * Om[0] - w[0] * Om[2])           # NEW
+      a_2 = -rho * Om[0] * Om[2] + mu * (w[2] * Om[1] - w[1] * Om[2])          # NEW
+      beta = (w[0] * Om[1] - w[1] * Om[0]) - epsilon * J_1 * (e_1 * a_1 + e_2 * a_2)  # NEW
+      n   = -epsilon * [e_1, e_2]                                # NEW
+      a_f = beta + dot(n, tau_d) + gamma * h
+
+  # ---------- simulation loop ----------
+  for i in range(n_steps - 1):
+      Ri, Om = R[i], Omega[i]
+      tau = compute_torque(i, Ri, Om)
+      Omega[i+1] = Om + delta * (I_inv @ (tau - cross(Om, I @ Om)))
+      R[i+1]     = norm_matrix(Ri + delta * Ri @ hat(Om))
+
+  ```
+]
+
+We ran the simulation with the same reference signal as in the unfiltered case and 
+obtained the results shown in @fig-sphere-plot. As we can see, the input successfully
+keeps the state within the safe region.
+
+#figure(
+  image(
+    "images/sphere-plot.svg", 
+    width: 150%
+  ),
+  caption: [Sphere plot showing the trajectory in the reduced dynamics. The unsafe 
+    trajectory is shown as the dotted blue line, while the adjusted trajectory is the 
+    red line.]
+)<fig-sphere-plot>
+
+It should be noted that there is some deviation between the reference and the signal, even 
+when the system is inside the safe region. There could be multiple reasons for this:
+
+- Integration errors due to the basic explicit Euler method
+- Discrepancies in the tuning of the filter variables
+- Not really much else to be honest...
+
+This discrepancy can be improved by increasing the gains in the PD controller. With 
+increased gains
+$k_d = k_p = 4$, the result can be seen in [figure] to track the reference more 
+closely.
+
+#figure(
+  image("images/sphere-plot-high-gain.svg", width: 100%),
+  caption: [Better tracking at higher PD gains.],
+)
+
+== Numerical parameters and implementation details
+
+The simulation script was written in `Python 3.14.10`, using `numpy` and and `jax` for 
+matrix math and automatic differentiation
+#footnote[
+  The full code, as well as the source code for this document, can be found at 
+  #link("https://github.com/angrycompany16/Prosjektoppgave")
+]
+. The derivatives of the reference signal, as well as
+other related signals are computed using automatic differentiation for increased accuracy
+and speed, using `jax`. The simulation loop itself is a simple explicit Euler integration 
+scheme, with `n = 10000` steps. The system was simulated from $t = 0$ to $t = 16 pi$ (there
+is no particular reason for choosing this value beyond the author's whims). A value
+of $theta_"safe" = pi / 3$ was used. As for system and control parameters, they are
+listed in @table-parameters.
+
+#figure(
+  table(
+    columns: 2,
+    $J_1 = J_2$, $4$,
+    $J_3$, $10$,
+    $k_p$, $1 "or" 4$,
+    $k_d$, $1 "or" 4$,
+    $k$, $1$,
+    $epsilon$, $0.1$,
+    $gamma$, $1$,
+  ),
+  caption: [Physical and control parameters from the simulation.]
+)<table-parameters>
+
+We also give an explicit description of the input signal. Let 
+$
+  phi(t) = (2 pi t) / t_"end",
+$
+and define also
+$
+  theta(t) = theta_"safe" + 0.2 sin(t).
+$
+Then the reference is given by 
+$
+  z_d (t) = vec(sin theta cos phi, sin theta sin phi, cos theta).
+$
 
 #pagebreak()
 
 = Conclusion
 
-The theory of CBFs has been extended to abstract manifolds, and the backstepping method 
-for generating them has been explained in detail. We also demonstrate the theory uding
-an example.
+This thesis has explained the theory of geometric CBFs, starting from basic differential 
+geometry and ending with a simulated example. The simulated results agree with the 
+theory, in the sense that the backstepping-based safety filter enforces the safety
+constraints on the configuration manifold. 
 
-We use @bundles.
+There are a few discrepancies and limitations worth discussing: In particular, the filtered
+trajectory deviates somewhat from the reference when the filter is active. This could be 
+remedied by increasing the gains in the nominal PD controller.
+
+One of the most important observations we can make is the importance of Lie groups in 
+the theory of mechanical and control systems in this context. The Lie groups are simple
+enough to provide explicit formulas that are useful for numerical computations, yet 
+they still provide a rigorous theoretical framework for kinematics via the groups 
+$"SO"(3)$ and $"SE"(3)$. In a sense, Lie groups create a bridge between the abstract
+differential-geometric perspective and the computationally practical matrix-ODE perspective 
+that engineers usually use. 
+
+In conclusion... 
+
+Lie groups cool.
 
 #pagebreak()
 

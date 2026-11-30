@@ -8,7 +8,7 @@ import jax, jax.numpy as jnp
 jax.config.update("jax_enable_x64", True)
 
 # Simulation params
-n_steps = 1000
+n_steps = 10000
 t_end = jnp.pi * 16
 delta = t_end / n_steps
 
@@ -17,11 +17,11 @@ def hat(w):
                      [w[2], 0, -w[0]],
                      [-w[1], w[0], 0]])
 
-theta_safe = jnp.pi / 6
+theta_safe = jnp.pi / 3
 
 def z_d(t):
     phi = 2 * jnp.pi * t / t_end
-    theta = theta_safe + 0.1 * jnp.sin(t)
+    theta = theta_safe + 0.2 * jnp.sin(t)
     return jnp.array([jnp.sin(theta) * jnp.cos(phi), 
                       jnp.sin(theta) * jnp.sin(phi), 
                       jnp.cos(theta)])
@@ -49,8 +49,8 @@ rho = (J_1 - J_3) / J_1
 
 # Control params
 USE_FILTER = True
-k_p = 1
-k_d = 1
+k_p = 4
+k_d = 4
 
 k = 1
 epsilon = 0.1
@@ -78,7 +78,7 @@ def compute_torque(i, R, Om):
     e_v = v - np.cross(Wd_all[i], z)
     u_d = (k_p * a_pd - k_d * e_v
            + np.cross(dWd_all[i], z)
-           + Proj(z, np.cross(dWd_all[i], v))
+           + Proj(z, np.cross(Wd_all[i], v))
            - lam * np.cross(z, v))
     u_b = R.T @ u_d
     tau_d = np.array([-J_1 * u_b[1], J_1 * u_b[0]])
@@ -94,7 +94,7 @@ def compute_torque(i, R, Om):
     n = -epsilon * np.array([e_1, e_2])
     a_f = beta + np.dot(n, tau_d) + gamma * h
     b = np.dot(n, n)
-    if b <= 1e-6 or a_f >= 0:
+    if b <= 1e-12 or a_f >= 0:
         return np.append(tau_d, 0)
     else:
         tau = tau_d - a_f / b * n

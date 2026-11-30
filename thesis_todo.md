@@ -207,13 +207,13 @@ Deadline is in December, so check the exact date and triage with the P0s first.
 - [x] **[P0]** Def 5.1.88: $f$ vs $h$ in the same definition. Make explicit that $\alpha$ is extended $\mathcal K_\infty$, and unify with Def 4.0.79 (for all $x\in C$ vs on open $\mathcal D\supset\mathcal C$).
 - [ ] **[P0]** Prop 5.1.89: statement and proof. Pointwise existence of $u_p$ is trivial (sup > RHS). What you actually want is a **locally Lipschitz section**, and that is the control-affine case (§5.2). Restate accordingly; also note (i)/(ii) are conditions on a *vector field*, not on a single input.
 - [x] **[P0]** Ex 5.2.91 (integrator): the equation of motion is $\dot p=u_p$ (the input), **not** $\dot x=\Phi(x)=x$. Fix.
-- [ ] **[P1]** Thm 5.2.92: define $G_p^*$ explicitly (needs metrics on $U$ and $M$). In the proof, eq (87)'s notation ("$\langle\nabla_{G^*\nabla h},\dots\rangle$") should be $\langle G_p^*\nabla h_p,\,u_p-\kappa(p)\rangle_U\ge-a(p)$. Add the case $b=0$, $a<0$ is impossible (feasibility), currently only in the corollary.
+- [x] **[P1]** Thm 5.2.92: define $G_p^*$ explicitly (needs metrics on $U$ and $M$). In the proof, eq (87)'s notation ("$\langle\nabla_{G^*\nabla h},\dots\rangle$") should be $\langle G_p^*\nabla h_p,\,u_p-\kappa(p)\rangle_U\ge-a(p)$. Add the case $b=0$, $a<0$ is impossible (feasibility), currently only in the corollary.
 - [ ] **[P0]** Cor 5.2.93 proof:
-  - [ ] "$b(p)=0$ implies $G_p=0$" is wrong. It implies $G_p^*\nabla h_p=0$.
-  - [ ] "for some $c\in\mathbb R$" in the MVT should be $c\in(0,1)$.
-  - [ ] $P=\{b>0\text{ or }a>0,\ b\ge0\}$ is ambiguous; write $P=\{b>0\}\cup\{a>0,\,b\ge0\}$ and make it match $\mathcal P$ in Def 5.2.94.
-  - [ ] Say explicitly that "locally Lipschitz" for sections on manifolds uses the definition added in §2.1.
-  - [ ] Parts (97)–(98) repeat the $b=0\Rightarrow a>0$ argument. Merge.
+  - [x] "$b(p)=0$ implies $G_p=0$" is wrong. It implies $G_p^*\nabla h_p=0$.
+  - [x] "for some $c\in\mathbb R$" in the MVT should be $c\in(0,1)$.
+  - [x] $P=\{b>0\text{ or }a>0,\ b\ge0\}$ is ambiguous; write $P=\{b>0\}\cup\{a>0,\,b\ge0\}$ and make it match $\mathcal P$ in Def 5.2.94.
+  - [x] Say explicitly that "locally Lipschitz" for sections on manifolds uses the definition added in §2.1.
+  - [x] Parts (97)–(98) repeat the $b=0\Rightarrow a>0$ argument. Merge.
 - [x] **[P0]** Def 5.2.94: resolve "(reference!)". Easy self-contained justification: on $\mathcal P$,
   $$\lambda_{HS}(a,b)=\frac{-a+\sqrt{a^2+b^2}}{2b}=\frac{b}{2\left(a+\sqrt{a^2+b^2}\right)},$$
   which is analytic since $a+\sqrt{a^2+b^2}>0$ on $\mathcal P$, and extends by $0$ at $b=0$. Also check $a+\lambda_{HS}b=\tfrac12(a+\sqrt{a^2+b^2})\ge0$, which gives the CBF inequality in Cor 5.2.95.
@@ -228,7 +228,7 @@ Deadline is in December, so check the exact date and triage with the P0s first.
 
 - [x] **[P0]** "this definition is nothing but a special case of the nonlinear system from Def 5.1.82, with $U=T^*Q|_{\mathcal F}$, $\Phi=\sharp$". This is **not correct**. An SMCS is second-order, so the control system lives on $M=TQ$ (state $(q,\dot q)$), with input bundle $\pi^*\mathcal F$ and $\Phi(v_q,F_q)=X_{\rm drift}(v_q)+\text{vertical lift of }F_q^\sharp$. You half-admit this later ("control-affine system with state manifold $TQ$"). State it cleanly once, early, and explain why you avoid $T(TQ)$ computations.
 - [ ] **[P1]** Eq (101) and the following paragraph conflate $q$ and $\dot q$ (the integral curve of $X_F$ is $\dot q$ in $TQ$, not $q$). Fix the notation: $D_t\dot q$ rendering is broken ("D_t q").
-- [ ] **[P1]** Def 5.3.98: "coannihilator of the input **distribution**" but $\mathcal F$ is a codistribution. Say annihilator of $\mathcal F$. Name clash: $UQ$ with the input bundle $U$.
+- [x] **[P1]** Def 5.3.98: "coannihilator of the input **distribution**" but $\mathcal F$ is a codistribution. Say annihilator of $\mathcal F$. Name clash: $UQ$ with the input bundle $U$.
 - [ ] **[P1]** Rewrite the interpretation: unactuated directions are those on which all input forces vanish, i.e. accelerations can only be commanded in $A_q=\sharp(\mathcal F_q)$. "No change when an input is applied" is vague.
 - [ ] **[P1]** State the constant-rank assumption that makes $\pi_A,\pi_U$ smooth bundle maps.
 - [ ] **[P1]** Lemma 5.3.99: fine mathematically. Fix $Q$/$M$ mixing, and note that you need the *along-a-curve* version for Lemma 5.4.102 (see below).
