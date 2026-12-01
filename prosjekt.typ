@@ -619,6 +619,21 @@ to the following definition:
   [Guy vandegrift]), CC0, via Wikimedia Commons.]
 )
 
+Using curves, we can obtain a useful way to compute the differential.
+
+#proposition([
+  Let $M$ be a smooth manifold, $f in C^oo (M)$. Then if $gamma : I --> M$ is some curve 
+  starting at $p in M$ with velocity $v = gamma'(0) in T_p M$, we have 
+  $
+    d f_p (v) = evaluated(d(f(gamma(t))) / (d t))_(t=0).
+  $
+], [
+  ?
+], label: <prop-differential-curve>)
+
+The usefulness of this proposition is that since $f compose gamma$ is a map $RR --> RR$, 
+we can compute the derivative using standard techniques.
+
 The Picard-Lindelöf theorem gives us uniqueness and existence of integral curves for any  
 smooth vector
 field (see @leesmooth, chapter 9). However, these are only guaranteed to exist locally,
@@ -725,7 +740,8 @@ Lie groups arise as examples of manifolds that are particularly easy to work wit
 naturally occur when one is doing mechanics. The reason is that the _pose_ of a system
 is described as a vector (the position), and an orthogonal matrix (the orientation). This
 can certainly be viewed as an element in Euclidean space, but it is much more natural to view 
-it as a _Lie group_: A group that is also a manifold. We will now make this more precise.
+it as a _Lie group_: A group that is also a manifold. Also, in Lie groups 
+velocities exist as tangent vectors at points, which is a very natural way to view it.
 
 We'll recall that a group is a set with a binary operation that is unital, associative and
 invertible.
@@ -856,20 +872,20 @@ has a globally trivial tangent bundle.
 A vector field $X in frak(X)(G)$ is called _left invariant_ if for any $g, h in G$, 
 we have $(d L_g)_h (X_h) = X_(g h)$. Left invariant vector fields are identified by 
 their value at the origin via $X_g = (d L_g) (X_e)$. If $xi in T_e G$ is some element, it is
-useful to let $xi_L$ denote the vector field $g |-> (d L_g)_e (xi)$.
+useful to let $xi^L$ denote the vector field $g |-> (d L_g)_e (xi)$.
 
 Recall from @ex-lie-alg-vector-field that the vector space $frak(X)(G)$ could be given a 
 Lie algebra structure. In fact, the left invariant vector fields form a Lie subalgebra
 of $frak(X)(G)$. We denote it by $cal(L)(G)$. Moreover, there is an isomorphism
 $
   T_e G attach(t: tilde, arrow.long) cal(L)(G) \
-  x |-> (x)_L
+  x |-> x^L
 $
 With inverse $X |-> X_e$.
 
 #definition("Lie algebra of a Lie group", [
   The _Lie algebra of $G$_ is the tangent space $T_e G$ at the identity element, with the
-  Lie bracket $[xi, eta] = [(xi)_L, (eta)_L]_e$. We usually denote this by $frak(g)$, as 
+  Lie bracket $[xi, eta] = [xi^L, eta^L]_e$. We usually denote this by $frak(g)$, as 
   above.
 ])
 
@@ -1206,17 +1222,24 @@ $I^flat$ denotes the map $frak(g) --> frak(g^*)$ obtained by taking
 $I^flat (xi) = chevron xi, dash chevron.r$. The map $I^sharp$ is the inverse map.
 
 #proposition([
-  Let $I$ be an inner product on $frak(g)$, and $d$ the 
-  left-invariant metric induced by it. The Levi-Civita connection $nabla$ induced 
-  by $d$ is left invariant, and the restriction of $nabla$ to a bilinear map 
-  $frak(g) times frak(g) --> frak(g)$, denoted $nabla^(frak(g))$ is then
-  given by 
-  $
-    nabla^frak(g)_xi eta = 
-    1/2 [xi, eta] - 1/2 I^sharp ("ad"^*_xi I^flat (eta) + "ad"^*_eta I^flat (xi)).
-  $
+  #set enum(numbering: "i)")
+  + Let $nabla$ be a left-invariant affine connection. Then there exists a unique bilinear map
+    $B: frak(g) times frak(g) --> frak(g)$ such that for $xi, eta in frak(g)$,
+    $
+      nabla_(xi^L) eta^L = (B(xi, eta))^L.
+    $
+  + Let $I$ be an inner product on $frak(g)$, and $d$ the 
+    left-invariant metric induced by it. The Levi-Civita connection $nabla^d$ induced 
+    by $d$ is left invariant, and the restriction of $nabla^d$ to a bilinear map 
+    $frak(g) times frak(g) --> frak(g)$, denoted $nabla^(frak(g))$ is then
+    given by 
+    $
+      nabla^frak(g)_xi eta = 
+      1/2 [xi, eta] - 1/2 I^sharp ("ad"^*_xi I^flat (eta) + "ad"^*_eta I^flat (xi)).
+    $
 ], [
-  See @geometric_control_mechanical_systems, Theorem 5.40, part (iii). Note that the notation
+  See @geometric_control_mechanical_systems, Theorem 5.40, parts (ii) and (iii). 
+  Note that the notation
   used is a little different.
 ], label:<prop-closed-form-connection>)
 
@@ -1241,13 +1264,15 @@ such that $V(t) = tilde(V)_gamma(t)$.
   + $D_t (f V) = f' V + f D_t V$, for $f in C^oo (I)$,
   + If $V in frak(X)(gamma)$ is extendible, then for any extension $tilde(V)$ of $V$,
     $
-      D_t V(t) = (nabla_(gamma'(t)) tilde(V))_(gamma(t)).
+      D_t V(t) = nabla_(gamma'(t)) tilde(V).
     $
 ], [
   See @leeriem, Theorem 4.24
-])
+], label: <thm-curve-derivative>)
 
-We'll often write $nabla_(gamma'(t))X = D_t X(gamma(dash))$ as a shorthand.
+For an element $V in frak(X)(gamma)$, we will often write 
+We'll often write $nabla_(gamma'(t)) V = D_t V$ as a shorthand, to indicate that the operator
+is induced by $gamma$.
 
 == Tensors and tensor fields
 
@@ -2804,126 +2829,184 @@ $b(v_q) = epsilon^2 norm(e^cal(A))^2_g$.
 
 == Derivation of simulated equations
 
-We will continue the simulation example of the satellite as free rigidbody in 3D space,
-now with some control inputs and safety constraints.
-
-We may need to do a little bit of gluing to get from SMCS on Lie group to SMCS...
+We will simulate the equations of motion for an underactuated satellite, following 
+@bundles.
 
 Let us start by defining the SMCS associated to the satellite model. In this case we will
 choose $Q = "SO"(3)$, representing the orientation of the satellite. 
-Now let $q(t) = R(t)$ be 
-some curve in $"SO"(3)$. Then $R^T R = I$, so differentiating and using the product rule tells 
-us that $dot(R)^T R = -R^T dot(R) = hat(Omega)$, and this $Omega in RR^3$ is the _body
-angular velocity_.
+Now let $R(t)$ be 
+some curve in $"SO"(3)$. Then $R(t)^T R(t) = I$, so differentiating and using the product
+rule tells us that 
+$dot(R)(t)^T R(t) = -R(t)^T dot(R)(t)$, in other words $dot(R)(t)^T R(t)$ is in 
+$frak("so")(3)$, and we can denote it by $hat(Omega(t))$. $Omega(t) in RR^3$ is what is 
+usually referred to as the _body angular velocity_.
 
-(Move this around? It should be clear when we use $Omega$ for jsut a general velocitym
-and when we use it for the actual curve...)
-
-By our discussion in
-@subsec-lie-groups, we have
+By our discussion in @subsec-lie-groups, we have
 $T Q tilde.equiv "SO"(3) times RR^3 tilde.equiv "SO"(3) times frak("so")(3)$. 
-An isomorphism $T_R "SO"(3) tilde.equiv T_I "SO"(3)$ can be obtained
-by viewing elements of $T_R "SO"(3)$ as being of the form $R hat(Omega)$, and then 
-mapping into $T_I "SO"(3)$ via left translation along $R^(-1)$. We'll define an inertia
-matrix $J = "diag"(J_1, J_2, J_3)$ with $J_1 = J_2 = J$. 
-This leads to the following nice expression of the kinetic energy metric:
+The differential of the left translation map $d L_R^(-1) : T_R "SO"(3) --> T_I "SO"(3)$
+is (always) an isomorphism, and hence we view elements of $T_R "SO"(3)$ as being of
+the form $R hat(Omega)$. This is how Lie groups naturally encode the concept of changing
+reference frames.
+
+We'll define an inertia
+matrix $J = "diag"(J_perp, J_perp, J_3)$ where the first two elements on the diagonal
+are equal. We define the kinetic energy metric at $T_R "SO"(3)$ as (inspired by the usual 
+rotational kinetic energy):
 $
-  g_R (R hat(Omega), R hat(W)) = Omega^T J W,
+  g_R (R hat(Omega), R hat(Omega)') = Omega^T J Omega'.
 $
+Then this gives a Riemannian metric on $"SO"(3)$. 
+
 We consider the satellite to be unaffacted by any gravitational field, and hence the 
 potential energy function is just $V = 0$. As for the forces, we consider a satellite 
 actuated along only the body-fixed $e_1$ and $e_2$-axes. Mathematically this means that 
-$cal(F) = "span"{f^1, f^2}$, where $f_a$ for $a = 1, 2$ are defined at a point 
-$R in "SO"(3)$ by $f^a_R (R hat(Omega)) = Omega_a$. Hence we can write any control force 
-$F : "SO"(3) times RR^3 --> "span" {f_1, f_2}$ as $tau_1 f^1 + tau_2 f^2$, 
-where $tau_1, tau_2$ be in $C^oo ("SO"(3))$. Then at a point $R in "SO"(3)$, $F$
-is just given by $F_R(R hat(Omega)) = t_1 Omega_1 + tau_2 Omega_2 = tau^T Omega$, for
+$cal(F) = "span"{f^1, f^2}$, where the covector fields $f^a$ for $a = 1, 2$ are defined at a 
+point 
+$R$ by $f^a_R (R hat(Omega)) = Omega_a$ (recall that $f^a_R$ should be a map 
+$T_R "SO"(3) --> RR$). The span here should be interpreted fiberwise: At each $R$, 
+$cal(F)_R = "span"{f^1_R, f^2_R}$ in the usual linear algebra sense.
+
+It follows that we can write any control force 
+$F : T"SO"(3) --> cal(F)$ as 
+$F(R hat(Omega)) = tau^1_R (Omega) f^1_R (Omega) + tau^2_R (Omega) f^2_R (Omega)$,
+where $tau_(1,2) in C^oo (T"SO"(3))$. In other words, $F(R hat(Omega)) = tau^T Omega$ if 
 $
   tau = vec(tau_1, tau_2, 0).
 $
 
-Now we write down the equations of motion. Let $F = tau_1 f^1 + tau_2 f^2$. Computing
-the 
+Now we write down the equations of motion.
 
-We have that $q : I --> "SO"(3)$ via $q(t) = R(t)$, and 
-$dot(q)(t) = dot(R)(t) = R hat(Omega)(t)$. Let us compute 
+Let $q : I --> "SO"(3)$ denote some path, and write $R(t) = q(t)$. Recall that we would write
+$dot(q)(t)$ for 
 $
-  nabla_dot(q) dot(q) = D_t dot(q),
+  d q_t (evaluated(d / (d x))_t) in T_q(t)"SO"(3).
 $
-since $dot(q)$ actually comes from a vector field 
+Then we have that $dot(q)(t) = dot(R)(t) = R(t) hat(Omega(t)) in T_R(t)"SO"(3)$. Now we want
+to compute $nabla_dot(q) dot(q)$. To do this, we will show that $dot(q)$ is extendible. 
+It is easiest to see if we identify $T_R(t)"SO"(3)$ with $RR^3$. Then the standard basis 
+$e_i$ gives a left invariant vector field $(e_i)^L_(R) = R e_i$. 
+Now we can define a vector field along $q$ by 
 $
-  sum_i Omega_i (t) (e_i)_L (R(t)),
+  V(t) = sum_i Omega_i (t) (e_i)^L_R(t),
 $
-where $(e_i)_L$ are the left invariant vector fields induced by the standard basis. We can
-compute the covariant derivative now, using the [theorem with properties that we need]"
-$
-  D_t dot(q) &= sum_i D_t (Omega_i (t) (e_i)_L (R(t))) \
-  &= sum_i dot(Omega_i)(t) (e_i)_L (R(t)) + Omega_i (t) nabla_(dot(q)(t)) (e_i)_L 
-$
-and using the properties of derivative along a curev and lie algebra and all that,
-as well as identifying the lie barcket of $frak("so")(3)$ with the 
-cross product, we get
-$
-  nabla_dot(q) dot(q) = dot(Omega)(t) + J^(-1) (Omega times J Omega)
-$
-(this requires a lot more detials of coruse)
+and we see that $V(t) = R(t) Omega(t)$, and passing through $hat((dot))$ again we get 
+$dot(q)(t) = V(t)$. Now recall that $nabla_dot(q) dot(q)$ was just shorthand for
+$D_t (dot(q))$, where the $D_t$ operator was induced by $q$. Now we use properties
+(ii) and (iii) from @thm-curve-derivative to compute 
 
-This shows that the equations of motion @eqn-SMCS-eqns-of-motion reduce to the standard
-Euler-Lagrange equations:
+$
+  D_t dot(q) = D_t V &= sum_i D_t (Omega_i e_i^L) \
+  &= sum_i dot(Omega)_i e_i^L + Omega_i D_t e_i^L \
+  &= sum_i dot(Omega)_i e_i^L + Omega_i nabla_dot(q) e_i^L
+$
 
+The connection $nabla_dot(q)$ is the Levi-Civita connection induced by the kinetic energy 
+metric, and $dot(q) = Omega^L$. Hence we may apply @prop-closed-form-connection to 
+write 
+$
+  nabla_dot(q) e_i^L = nabla_(Omega^L) e_i^L &= (nabla^frak(g)(Omega, e_i))^L \
+  &= 1/2 [Omega, e_i] - 1/2 I^sharp ("ad"^*_Omega I^flat (e_i) + "ad"_(e_i)^* I^flat (Omega)).
+$<eqn-kinetic-energy>
+The expression looks scary, but we can make simplifications. The bracket is just cross product,
+and we had $"ad"_xi (eta) = [xi, eta]$ so that the dual map is just 
+$"ad"^*_xi (alpha) = alpha compose "ad"_xi$. The inner product is $I(xi, eta) = xi^T J eta$.
+Moreover, the  $sharp$ and $flat$ maps have an 
+even simpler interpretation than usual here. On a vector space $V$ and for an inner product 
+$I$ we may define $I^flat (u) = I(u, dash)$, $V --> V^*$, and take $I^sharp$ to just be 
+the inverse. Hence $I^flat (eta) = J eta$, $I^sharp (alpha) = J^(-1) alpha$, where the 
+matrix representations come from the basis / dual basis of $RR^3$. We can also compute 
+that 
+$
+  ("ad"^*_xi alpha) (eta) = alpha([xi, eta]) = alpha^T (xi times eta) = (alpha times xi)^T eta
+$
+using basis representations. Hence $"ad"^*_xi alpha = alpha times xi$. This lets us simplify
+@eqn-kinetic-energy to
+$
+  1/2 x times e_i - 1/2 J^(-1) (J e_i times Omega + J Omega times e_i).
+$
+Now multiply in the scalar $Omega_i$, and sum up all the $i$ to get 
+$
+  nabla_dot(q) dot(q) = dot(Omega) + J^(-1) (J Omega times Omega).
+$
+Clearly, putting $0$ on the LHS gives Euler-Lagrange with no torque. The right hand side
+is 
+$
+  -"grad" V_q + (F(dot(q)))^sharp,
+$
+and $V = 0$, so we are left with $(F(dot(q)))^sharp$, which is (under the identifications
+we've made so far) nothing but $J^(-1) tau$. Hence we can cancel the $J$ to arrive at the 
+Euler-Lagrange equations
 $
   dot(R) = R hat(Omega), quad J dot(Omega) + Omega times J Omega = tau.
 $
-(only need to justify that $F^sharp = J^(-1) tau$). That's good, it makes some sense!!
-
 Let us now describe the actuation geometry in an explicit way.
 
-The unactuated distribution should be the coannihilator of $cal(F)$, and under some
-identifications this is just ${Omega : tau^T Omega = 0 forall tau} = "span" e_3$. Then
+The unactuated distribution should be the coannihilator of $cal(F)$, and under the
+identifications we've made this is just ${Omega : tau^T Omega = 0 forall tau} = "span" e_3$. 
+Then
 the actuated distribution is $U^perp = "span"{e_1, e_2}$. The projection maps are given
-by $pi^A = P = "diag"(1, 1, 0)$ and $pi_U = "diag"(0, 0, 1)$. The musical isomoprphisms
-are 
-$
-  vec(Omega_1, Omega_2, 0)^flat = "whatever",
-$
-so let's just start considering the safety specification. We use the same one as they used in 
+by $pi^A = P = "diag"(1, 1, 0)$ and $pi_U = "diag"(0, 0, 1)$.
+
+Let's just start considering the safety specification. We use the same one as they used in 
 the papaer, i.e. 
 $
   h_0(R) = e_3^T R e_3 - cos(theta_"safe"),
 $
-and then we can compute the differential as follows. Recall that it could be computed
-by looking at the tangent vector of a curve that is tangent at that point (?)
+and let $cal(C)_0 = h_0^(-1)(RR_(>=0))$
+Now we go through the backstepping procedure step by step. To begin with we need to find
+a smooth safety filter and compute $kappa_q$ form @lem-safety-filter. 
+As is noted in @bundles, $cal(C)_0$ is a compact set, and so the form 
+$
+  kappa_q = delta evaluated("grad" h_0)_q
+$
+works. By definition of the Riemannian gradient, 
+$(evaluated("grad" h_0)_R)^T J Omega = (d h_0)_R (Omega)$.
 
-There is a nice way to compute the differential of a smooth map $f : Q --> RR$, that is
-choose a path $gamma$ starting in your point $p$, with velocity $v$ (this computes 
-$(d f)_p (v)$). Then we have  (we should write down this as a proposition)
+Now introduce the coordinate $w = R^T e_3$. Then $e_3^T R e_3 = w_3$, and for $R(t)$ we
+get 
 $
-  (d f)_gamma(0) (gamma'(0)) = evaluated(d/(d t))_(t=0) f(gamma(t)).
+  dot(w) = dot(R)^T e_3 = -hat(Omega)R^T e_3 = -hat(Omega) w = w times Omega,
+$
+and so
+$(d h_0)_R (R hat(Omega)) = dot(w)_3 = (w times Omega)_3 = -w_2 Omega_1 + w_1 Omega_2$.
+By looking at the expression for the Riemannian gradient, we can see that 
+$
+  evaluated("grad" h_0)_R(t) 
+  = J^(-1) vec(-w_2 (t), w_1 (t), 0) 
+  = 1 / J_perp vec(-w_2 (t), w_1 (t), 0).
+$
+Hence, we have the expression $kappa_q (R) = delta / J_perp vec(-w_2 (t), w_1 (t), 0)$.
+Now we can compute the control barrier function. We define $e = Omega - kappa_q(R)$, so
+that $e^cal(A) = pi_cal(A) e = (e_1, e_2, 0)$. The norm is induced by the kinetic energy
+metric, so $norm(e^cal(A))^2 = J_perp (e_1^2 + e_2^2)$, and hence 
+$
+  h(R, Omega) &= h_0(R) - epsilon / 2 norm(e^cal(A))^2 = \
+  &= w_3 - cos(theta_"safe") - (epsilon J_perp) / 2 (e_1^2 + e_2^2).
+$
+There are explicit expressions for the $e_i$:
+- $e_1 = Omega_1 + (delta w_2) / J_perp$
+- $e_2 = Omega_2 - (delta w_1) / J_perp$
+Computing the derivative of $h$ is now a matter of using the identities  
+$dot(w) = w times Omega$, $J dot(Omega) + (Omega times J Omega) = tau$, 
+as well as the chain rule. The computation is quite mechnical, so 
+we omit it. The final expression for $dot(h)$ is 
+$
+  dot(h) = (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (e_1 a_1 + e_2 a_2) - epsilon
+  (e_1 tau_1 + e_2 tau_2),
+$
+where 
+$
+  a_1 = 1 / J_perp ((J_perp - J_3) Omega_2 Omega_3 + delta (w_3 Omega_1 - w_1 Omega_3)), \
+  a_2 = 1 / J_perp (-(J_perp - J_3) Omega_1 Omega_3 + delta (w_3 Omega_2 - w_2 Omega_3)). \
 $
 
-So pick soem curve $R(T)$ st.
-$R(0) = R$ and $dot(R)(0) = R hat(Omega) = v$. Then 
+As an aside, we note also that we can choose the $cal(K)^e_oo$ function $alpha$ from 
+@lem-safety-filter to be $alpha(r) = gamma r$ for $gamma > 0$. This means that we can now
+compute the safety filter in @eqn-final-safety-filter by putting together all of our
+computations so far.
 
-$
-  (d h_0)_R (R hat(Omega)) = e_3^T dot(R) e_3 = e_3^T R hat(Omega) e^3.
-$
-
-manipulations yield
-$
-  d h_0 (v) = w_1 Omega_2 - w_2 Omega_1.
-$
-
-We can now do more stuff to obtain 
-$
-  h(R, Omega) = w_3 - c - (epsilon J_perp) / 2 (e_1^2 + e_2^2).
-$
-But actually! We need to do even more stuff to obtain
-$
-  dot(h) = (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (e_1 a_1 + e_2 a_2) - 
-  epsilon(e_1 tau_1 + e_2 tau_2)
-$
-
-Now we explain how to reduce this system ot a fully actuated one on $S^2$. There is a natural
+Now we explain how to reduce to a fully actuated system on $S^2$, and create a PD controller
+for reference tracking. There is a natural
 candidate for a map (i.e. variable change) that allows us to achieve this:
 $
   R |-> R e_3.
@@ -3027,7 +3110,7 @@ $
 $
 with $u = 1 / J_1 R(tau_2, -tau_1, 0)$.
 
-It can be shown that this system is fully actuated, but (at least for now) we shall
+It can be shown that this system is fully actuated, but we shall
 not go into a proof of this. We can also find an unsafe nominal PD controller as follows.
 Define $omega_d = z_d times dot(z)_d$, so that $dot(omega)_d = = z_d times dot(z)_d$.
 Moreover, define the projection onto $z$ by $P_z$, i.e. 
@@ -3098,7 +3181,7 @@ $b(v_q) = epsilon^2 norm(e^cal(A))^2_g$.
 We have in our case 
 $
   e^cal(A) =: e = vec(Omega_1 + mu w_2, Omega_2 - mu w_1).
-$(this should be derived carefully...)
+$
 Hence $b = epsilon^2 norm(e)^2$.
 As for $a$, recall that we chose the $cal(K)^oo_e$ function $alpha(r) = gamma r$ for some
 chosen $gamma > 0$. Combine this with the expressions for $h$ and $dot(h)$ to get 

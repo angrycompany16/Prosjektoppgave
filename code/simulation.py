@@ -52,7 +52,7 @@ USE_FILTER = True
 k_p = 4
 k_d = 4
 
-k = 1
+k = 1 # This should really be delta to correspond with the text
 epsilon = 0.1
 gamma = 1
 
