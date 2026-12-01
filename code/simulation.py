@@ -40,19 +40,18 @@ def Proj(z, x):
     return x - np.dot(z, x) * z
 
 # System params
-J_1 = 4
-J_2 = J_1
+J_perp = 4
 J_3 = 10
-I = np.diag([J_1, J_2, J_3])
-I_inv = np.linalg.inv(I)
-rho = (J_1 - J_3) / J_1
+J = np.diag([J_perp, J_perp, J_3])
+J_inv = np.linalg.inv(J)
+rho = (J_perp - J_3) / J_perp
 
 # Control params
 USE_FILTER = True
 k_p = 4
 k_d = 4
 
-delta = 1 # This should really be delta to correspond with the text
+delta = 1
 epsilon = 0.1
 gamma = 1
 
@@ -72,39 +71,37 @@ def compute_torque(i, R, Om):
     w = np.transpose(R)[:, 2]
     z = R[:, 2]
     v = R @ np.array([Om[1], -Om[0], 0.0])
-    lam = J_3 * Om[2] / J_1
+    lam = J_3 * Om[2] / J_perp
 
     a_pd = Proj(z, Zd_all[i])
-    e_v = v - np.cross(Wd_all[i], z)
-    u_d = (k_p * a_pd - k_d * e_v
+    sigma_v = v - np.cross(Wd_all[i], z)
+    u_d = (k_p * a_pd - k_d * sigma_v
            + np.cross(dWd_all[i], z)
            + Proj(z, np.cross(Wd_all[i], v))
            - lam * np.cross(z, v))
     u_b = R.T @ u_d
-    tau_d = np.array([-J_1 * u_b[1], J_1 * u_b[0]])
+    tau_d = np.array([-J_perp * u_b[1], J_perp * u_b[0]])
     if not USE_FILTER:
         return np.append(tau_d, 0)
-    mu = delta / J_1
-    e_1 = Om[0] + mu * w[1]
-    e_2 = Om[1] - mu * w[0]
-    h = w[2] - np.cos(theta_safe) - epsilon * J_1 * 0.5 * (e_1 ** 2 + e_2 ** 2)
-    a_1 = rho * Om[1] * Om[2] + mu * (w[2] * Om[0] - w[0] * Om[2])
-    a_2 = -rho * Om[0] * Om[2] + mu * (w[2] * Om[1] - w[1] * Om[2])
-    beta = (w[0] * Om[1] - w[1] * Om[0]) - epsilon * J_1 * (e_1 * a_1 + e_2 * a_2)
-    n = -epsilon * np.array([e_1, e_2])
+    mu = delta / J_perp
+    sigma_1 = Om[0] + mu * w[1]
+    sigma_2 = Om[1] - mu * w[0]
+    h = w[2] - np.cos(theta_safe) - epsilon * J_perp * 0.5 * (sigma_1 ** 2 + sigma_2 ** 2)
+    nu_1 = rho * Om[1] * Om[2] + mu * (w[2] * Om[0] - w[0] * Om[2])
+    nu_2 = -rho * Om[0] * Om[2] + mu * (w[2] * Om[1] - w[1] * Om[2])
+    beta = (w[0] * Om[1] - w[1] * Om[0]) - epsilon * J_perp * (sigma_1 * nu_1 + sigma_2 * nu_2)
+    n = -epsilon * np.array([sigma_1, sigma_2])
     a_f = beta + np.dot(n, tau_d) + gamma * h
     b = np.dot(n, n)
     if b <= 1e-12 or a_f >= 0:
         return np.append(tau_d, 0)
-    else:
-        tau = tau_d - a_f / b * n
-        return np.append(tau, 0)
+    return np.append(tau_d - a_f / b * n, 0)
 
 # simulation loop
 for i in range(n_steps - 1):
     Ri, Om = R[i], Omega[i]
     tau = compute_torque(i, Ri, Om)
-    Omega[i + 1] = Om + Delta * (I_inv @ (tau - np.cross(Om, I @ Om)))
+    Omega[i + 1] = Om + Delta * (J_inv @ (tau - np.cross(Om, J @ Om)))
     R[i + 1] = norm_matrix(Ri + Delta * Ri @ hat(Om))
 
 # claude-generated plotting tool

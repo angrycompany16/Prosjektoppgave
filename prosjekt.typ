@@ -1,11 +1,10 @@
 #import "conf.typ" as conf: statement, definition, remark, example, proposition, note, setup, theorem, namedproposition, problem, lemma, corollary, proofcorollary, evaluated
-// #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #import "@preview/cetz:0.5.3"
 #import "images/vector-fields.typ" : fig_vector_fields
 #set document(
   title: [Geometric mechanics and control barrier functions]
 )
-#set text(size: 11pt)  // match your main doc
+#set text(size: 11pt)
 
 #show: setup
 #show math.equation.where(block: false): box
@@ -75,9 +74,7 @@
 
   This thesis is organized as follows: We start by introducing fundamental notions from
   differential geometry. In the interest of not writing a textbook, we shall be very brief 
-  in these explanations. Next we will (maybe) discuss basic concepts from geometric mechanics.
-  This chapter is not strictly necessary, but it makes some of the equations we will use later
-  on a little bit less ad hoc. Following this, we will (very briefly) introduce the classical
+  in these explanations. Following this, we will (very briefly) introduce the classical
   Euclidean theory of control barrier functions. The last section ties together all the
   preceding theory, generalizing the CBF theory from @sec-classical-cbf in the 
   language of @sec-prelims. The thesis ends with a simulated 
@@ -209,15 +206,6 @@ referred to as a smooth manifold.
   to its rich geometric structure.
 ])
 
-#remark([
-  @def_manifold has a small technical flaw: While it is certainly possible to have different
-  smooth structures (i.e. atlases) on the same underlying topological space, it is 
-  usually desirable to identify atlases that are contained in another atlas, and then 
-  require the atlas in @def_manifold to be maximal among such atlases. However, in this
-  thesis it will not be of any major importance, so we will usually provide an atlas explicitly
-  in cases of ambiguity. For details, see chapter 1 of @leesmooth.
-])
-
 Using these definitions we can now talk about what a smooth map $f : M --> RR$ should mean.
 Intuitively, we want to check smoothness on charts where we can just consider Euclidean maps.
 
@@ -327,9 +315,9 @@ more intuitively understandable), however sometimes cotangent spaces will also a
 
 #note([
   Importantly, there is a natural way to combine a cotangent vector with a tangent vector. 
-  If $v in T_P M$ and $xi in T^*_P M$, then since $xi$ is a linear map $T_P M --> RR$, we may
+  If $v in T_p M$ and $xi in T^*_p M$, then since $xi$ is a linear map $T_p M --> RR$, we may
   evaluate it on $v$. 
-  Many authors denote this by $chevron v; xi chevron.r = xi(v)$. We will avoid this for the
+  Many authors denote this by $chevron xi; v chevron.r = xi(v)$. We will avoid this for the
   most part, but in a few instances this way of writing can provide a "notational hint". 
 ])
 
@@ -412,6 +400,17 @@ shows that the differential agrees with the Jacobian matrix in this setting:
   $
   which we of course recognize as nothing but the Jacobian matrix.
 ])
+
+The chain rule can be stated very elegantly in terms of differentials.
+
+#namedproposition("Chain rule", [
+  Let $F : M --> N$, $G : N --> O$ be smooth maps of manifolds. If $p in M$, then 
+  $
+    d(G compose F)_p = d G_F(p) compose d F_p.
+  $
+], [
+  Proposition 3.6 in @leesmooth.
+], label: <prop-chain-rule>)
 
 In order to take global derivatives we need to stitch together the tangent spaces into one
 total tangent space. This gives the so-called _tangent bundle_.
@@ -554,14 +553,14 @@ derivatives into a new function.
 Given a diffeomorphism, there is a very natural way to "pull back" a vector field on $M$.
 
 #definition("Pullback of vector fields", [
-  Let $F : M --> N$ be a smooth map of manifolds, and $X in frak(X)(N)$. The _pullback_
+  Let $F : M --> N$ be a diffeomorphism, and $X in frak(X)(N)$. The _pullback_
   of $X$, denoted $F^* X$ is a vector field on $M$ defined by 
-  $(F^* X)_q = (d F_q)^(-1) X_(F(q))$ for $q in N$.
+  $(F^* X)_q = (d F_q)^(-1) X_(F(q))$ for $q in M$.
 ])
 
 Taking sections of the cotangent bundle $T^* M$, we get a _covector field_. There is
 a natural pairing $chevron omega ; X chevron.r = omega(X)$ for a covector field $omega$ and
-a vector field $X$, defined at $p in M$ by $chevron omega ; X chevron.r_p = w_p (X_p)$. In
+a vector field $X$, defined at $p in M$ by $chevron omega ; X chevron.r_p = omega_p (X_p)$. In
 other words $chevron omega ; X chevron.r in C^oo (M)$.
 
 For applications to control theory, it is often important to have a notion of local Lipschitz
@@ -628,7 +627,14 @@ Using curves, we can obtain a useful way to compute the differential.
     d f_p (v) = evaluated(d(f(gamma(t))) / (d t))_(t=0).
   $
 ], [
-  ?
+  This follows from the chain rule (@prop-chain-rule). Indeed,
+  $
+    evaluated(d(f(gamma(t)))/(d t))_(t = 0) 
+    &= d(f compose gamma)_0(evaluated(d / (d t))_(t = 0)) \ 
+    &= d f_gamma(0) (d gamma_0 (evaluated(d / (d t))_(t = 0))) \ 
+    &= d f_gamma(0) (gamma'(0)) \ 
+    &= d f_p (v).
+  $
 ], label: <prop-differential-curve>)
 
 The usefulness of this proposition is that since $f compose gamma$ is a map $RR --> RR$, 
@@ -681,8 +687,7 @@ following:
 
 #theorem("Fundamental Theorem of Flows", [
   Let $V$ be a vector field on $M$. Then there is a unique maximal flow $theta : cal(D) --> M$
-  whose infinitesimal generator is $V$. It has a few important properties (which we will
-  include if needed).
+  whose infinitesimal generator is $V$.
 ], [
   See @leesmooth, Proposition 9.12.
 ])
@@ -783,10 +788,10 @@ to these as the _matrix Lie groups_.
 
 The vector space $frak("so")(n)$ of skew-symmetric matrices plays
 an important role for $"SO"(n)$: Any matrix $A in "SO"(n)$ can be written as $exp(R) = A$
-for a skew-symmetric matrix $R in frak("so"(n))$, where $exp$ denotes the usual matrix
+for a skew-symmetric matrix $R in frak("so")(n)$, where $exp$ denotes the usual matrix
 exponential defined by a power series. Similarly, the vector space 
 $
- frak("se")(3) = { lr(mat(S, r; 0_(1 times 3), 1) quad |) quad S in frak("so")(3), r in RR^3 }
+ frak("se")(3) = { lr(mat(S, r; 0_(1 times 3), 0) quad |) quad S in frak("so")(3), r in RR^3 }
 $
 plays the same role for $"SE"(3)$.
 
@@ -828,7 +833,7 @@ $
 $
 to the skew-symmetric matrix 
 $
-  hat(v) = mat(0, v_3, v_2; -v_3, 0, v_1; -v_2, -v_1, 0)
+  hat(v) = mat(0, -v_3, v_2; v_3, 0, -v_1; -v_2, v_1, 0)
 $
 This is a bijection, with the inverse denoted by $(dot)^or : frak("so")(3) --> RR^3$.
 In fact, this is our first example of a _Lie algebra isomorphism_.
@@ -838,7 +843,7 @@ We will abuse the notation and also define maps
 $hat((dot)) : RR^3 plus.o RR^3 --> frak("se")(3)$ by sending the pair 
 $(u, v) in RR^3 plus.o RR^3$ to the matrix 
 $
-  mat(hat(u), v; 0, 1),
+  mat(hat(u), v; 0, 0),
 $
 and likewise denote the inverse map by 
 $(dot)^or : frak("se")(3) --> RR^3 plus.o RR^3$. We will frequently use these isomorphisms to
@@ -869,13 +874,13 @@ $(d L_g)_e : T_e G --> T_g G$ is an isomorphism of vector spaces, and this induc
 isomorphism of bundles $T G tilde.equiv G times T_e G$, or in other words any Lie group
 has a globally trivial tangent bundle.
 
-A vector field $X in frak(X)(G)$ is called _left invariant_ if for any $g, h in G$, 
-we have $(d L_g)_h (X_h) = X_(g h)$. Left invariant vector fields are identified by 
-their value at the origin via $X_g = (d L_g) (X_e)$. If $xi in T_e G$ is some element, it is
+A vector field $X in frak(X)(G)$ is called _left-invariant_ if for any $g, h in G$, 
+we have $(d L_g)_h (X_h) = X_(g h)$. Left-invariant vector fields are identified by 
+their value at the identity via $X_g = (d L_g)_e (X_e)$. If $xi in T_e G$ is some element, it is
 useful to let $xi^L$ denote the vector field $g |-> (d L_g)_e (xi)$.
 
 Recall from @ex-lie-alg-vector-field that the vector space $frak(X)(G)$ could be given a 
-Lie algebra structure. In fact, the left invariant vector fields form a Lie subalgebra
+Lie algebra structure. In fact, the left-invariant vector fields form a Lie subalgebra
 of $frak(X)(G)$. We denote it by $cal(L)(G)$. Moreover, there is an isomorphism
 $
   T_e G attach(t: tilde, arrow.long) cal(L)(G) \
@@ -1035,7 +1040,7 @@ admits a Riemannian metric.
 #theorem("Existence of a Riemannian metric", [
   Let $M$ be any smooth manifold. Then there exists a Riemannian metric $g$ on $M$.
 ], [
-  Proposition 2.4 in @leeriem. Unfortunately the proof is given as an exercise...
+  Proposition 2.4 in @leeriem.
 ])
 
 Here is a basic construction on a Riemannian manifold. Let $p in M$, and consider the
@@ -1190,22 +1195,23 @@ We can also consider connections and metrics on Lie groups. In general we will r
 more structure than before.
 
 #definition("Left-invariant metric", [
-  Let $G$ be a Lie group with a Riemannian metric $g$. The metric is called _left invariant_ 
+  Let $G$ be a Lie group with a Riemannian metric $g$. The metric is called _left-invariant_ 
   if $L_h^* g = g$ for any $h in G$. Explicitly, this means that for any $h, j in G$ and 
-  $x, y in T_h G$,
+  $x, y in T_j G$,
   $
-    g_h (x, y) = g_(h j) ((d L_h)_j (x), (d L_h)_j (y)).
+    g_j (x, y) = g_(h j) ((d L_h)_j (x), (d L_h)_j (y)).
   $
 ])
 
 We shall note that any inner product $chevron dot, dot chevron.r$ on the Lie algebra $frak(g)$
-uniquely determines a left-invariant metric on $G$ via left translation, i.e. by setting
+uniquely determines a left-invariant metric $g$ on $G$ via left translation, i.e. by setting
 $
-  d_g (v, w) = chevron (d L_(g^(-1)))_g v, (d L_(g^(-1)))_g w chevron.r.
+  g_h (v, w) = chevron (d L_(h^(-1)))_h v, (d L_(h^(-1)))_h w chevron.r
 $
+for $h in G$ and $v, w in T_h G$.
 
 #definition("Left-invariant connection", [
-  An affine connection $nabla$ on a Lie group $G$ is _left invariant_ if 
+  An affine connection $nabla$ on a Lie group $G$ is _left-invariant_ if 
   $
     L_g^* (nabla_X Y) = nabla_(L_g^* X) L_g^* Y
   $
@@ -1214,7 +1220,7 @@ $
 
 Like with metrics, connections can be created from structure on the Lie algebra: Given a 
 bilinear map $B : frak(g) times frak(g) --> frak(g)$, there is a unique left-invariant
-affine connection $nabla$ satisfying $nabla_xi_L (eta_L) = (B(xi, eta))_L$.
+affine connection $nabla$ satisfying $nabla_(xi^L) eta^L = (B(xi, eta))^L$.
 
 The Levi-Civita connection induced by some inner product $I = chevron dot, dot chevron.r$ on 
 $frak(g)$ has an explicit description. To be clear, here the musical isomorphism notation
@@ -1228,9 +1234,9 @@ $I^flat (xi) = chevron xi, dash chevron.r$. The map $I^sharp$ is the inverse map
     $
       nabla_(xi^L) eta^L = (B(xi, eta))^L.
     $
-  + Let $I$ be an inner product on $frak(g)$, and $d$ the 
-    left-invariant metric induced by it. The Levi-Civita connection $nabla^d$ induced 
-    by $d$ is left invariant, and the restriction of $nabla^d$ to a bilinear map 
+  + Let $I$ be an inner product on $frak(g)$, and $g$ the 
+    left-invariant metric induced by it. The Levi-Civita connection $nabla^g$ induced 
+    by $g$ is left-invariant, and the restriction of $nabla^g$ to a bilinear map 
     $frak(g) times frak(g) --> frak(g)$, denoted $nabla^(frak(g))$ is then
     given by 
     $
@@ -1293,7 +1299,7 @@ represent it. This is achieved through the use of tensor products and tensor pro
 )
 
 The most concise way to define a tensor product is through a so-called "universal property".
-Working from this, we will give more concrete properties and examples.
+We will then give more concrete properties.
 
 #definition("Tensor product", [
   Let $U, V$ be vector spaces. The _tensor product_, denoted $U times.o V$, is a vector space
@@ -1409,7 +1415,7 @@ We will note down the necessary properties here, as we shall need them later:
   + For the pairing $chevron omega; Y chevron.r = omega(Y)$ between a covector field and a 
     vector field, we have the product rule
     $
-      nabla_X chevron omega; Y chevron.r = chevron nabla_X omega, Y chevron.r + chevron omega,
+      nabla_X chevron omega; Y chevron.r = chevron nabla_X omega; Y chevron.r + chevron omega;
       nabla_X Y chevron.r.
     $
   + For $F in T^((1, 1))T M$, a covector field $omega$ and a vector field $Y$, we have the identity
@@ -1421,430 +1427,6 @@ We will note down the necessary properties here, as we shall need them later:
 ], label: <cov-derivative-properties>)
 
 #pagebreak()
-
-//== Semialgebraic optimization theory
-//
-//For our optimization theory perspective, we need to introduce some notions from real algebraic
-//geometry.
-//
-//#definition("semialgebraic set", [
-//  A _simple semialgebraic set_ is a subset $C subset RR^n$ of the form
-//  $
-//    C = {x in RR^n | f_1 (x) >= 0, ..., f_n (x) >= 0},
-//  $
-//  where $f_i in RR[x_1, ..., x_n]$ are polynomials.
-//
-//  A _semialgebraic set_ is defined to be a finite union of simple semialgebraic sets.
-//])
-//
-//It is fairly easy to see that we can equivalently define semialgebraic sets to be of the form
-//$
-//  C = inter.big_(i = 1)^s inter.big_(j = 1)^r_i {x in RR^n | b_(i j) (x) *_(i j) 0},
-//$
-//where $*_(i j)$ means either $=$ or $<$.
-//
-//EXAMPLE ANNULUS
-//
-//We often care about sum of squares polynomials for some reason. Here they are:
-//
-//#definition("Sum of squares", [
-//  A polynomial $f in RR[x_1, ..., x_n]$ is called a _sum of squares_ if it can be written as
-//  $
-//    f = sum_(i = 0)^N g_i^2.
-//  $
-//  We usually write this as $f in "SOS"$.
-//])
-//
-//#problem("SOS feasibility problem", [
-//  Suppose we have polynomials for all $i = 1, ... N, j = 1, ... M$ polynomials 
-//  $eta_(i j) in RR[x_1, ..., x_n]$, and $phi_i in RR[x_1, ..., x_n]$. The 
-//  _SOS feasibility problem_ consists of finding polynomials $alpha_j$ such that
-//
-//  $
-//    (sum_(j = 1)^M alpha_j eta_(i j) + phi_i) in "SOS"
-//  $
-//
-//  for all $i$.
-//], label: <SOS-feasibility>)
-//
-//#definition("Power monoid", [
-//  If $H subset RR[x_1, ..., x_n]$ is some set of polynomials, we define the _power monoid_ 
-//  generated by $H$ to be
-//  $
-//    M[H] = {product_(i = 1)^s h_i^r_i | h_i in H},
-//  $
-//  where the $r_i$ are positive integers.
-//])
-//
-//#definition("Cone", [
-//  The _cone_ $Gamma[q_1, ..., q_k]$ associated with polynomials $q_1, ..., q_k$ is equal to 
-//  the set of polynomials $f$ with 
-//
-//  $
-//    f = p_0 + sum_(i = 1)^N p_i beta_i,
-//  $
-//
-//  where $p_0, ..., p_N in "SOS"$, and $beta_1, ..., beta_N in M[q_1, ..., q_k]$ are products of 
-//  powers of the $q_i$'s.
-//])
-//
-//#definition("Ideal generated by polynomials", [
-//  The _ideal generated by the polynomials_ $f_1, ..., f_N in RR[x_1, ..., x_n]$ is denoted
-//  $I[f_1, ..., f_n]$ and is defined by 
-//
-//  $
-//    I[f_1, ..., f_n] := { sum_(i = 1)^N g_i f_i | g_i in RR[x_1, ..., x_n] }.
-//  $
-//])
-//
-//Readers familiar with basic abstract algebra will recognize this as nothing but a special case 
-//of the ideal of a ring generated by a family of elements.
-//
-//Now an important theorem that lies at the heart of (semi)-algebraic geometry, the
-//_Positivstellensatz_. This theorem gives equivalent conditions for the existence of solutions
-//to a set of polynomials equalities and inequalities.
-//
-//#theorem("Positivstellensatz", [
-//  Consider collections of polynomials $f_1, ..., f_r$, $g_1, ..., g_m$, $h_1, ..., h_k$. Then
-//  the set 
-//
-//  $
-//    {x in RR^n | forall j, k, l, space f_j (x) >= 0, g_k(x) = 0, h_l (x) != 0}
-//  $
-//
-//  is empty iff. there are polynomials $f in Gamma[f_1, ..., f_r]$, $g in I[g_1, ..., g_m]$, 
-//  $h in M[h_1, .., h_s]$, satisfying
-//
-//  $
-//    f + g + h^2 = 0.
-//  $
-//], [
-//  As of right now we refer to @real_alg_geo...
-//])
-//
-//Since we want $f in Gamma[f_1, ..., f_r]$, $g in I[g_1, ..., g_m]$, $h in M[h_1, .., h_s]$,
-//we may rewrite these polynomials. First write $f = p_0 + sum_(i = 1)^N p_i beta_i$ with 
-//$p_i in "SOS"$, and $beta_i in M[f_1, ..., f_r]$. Noting that an SOS polynomial times 
-//a square is still an SOS polynomial, we may absorb any powers of $f_j$ in the $b_i$ that are
-//$>= 2$,
-//hence justifying the statement $f = sum_(S subset {1, ..., r}) alpha_S product_(i in S) f_i$
-//with $alpha_S in "SOS"$. Write $g = sum_(i = 1)^m eta_i g_i$, and 
-//$h = product_(l = 1)^k h_k^(a_k)$. Splitting off the $alpha_(emptyset)$ term and rearranging,
-//we then get the following expression. We have also replaced the $eta_i$ by $-eta_i$.
-//
-//#problem("PSatz-SOS", [
-//  Solutions to the above equation are found by solving the following optimization problem in the 
-//  variables $alpha_S$ and $eta_i$:
-//
-//  $
-//    (sum_(i = 1)^m eta_i g_i - sum_(S subset {1, ..., r}) alpha_S product_(i in S) f_i - 
-//    product_(l = 1)^k h_k^(2 a_k)) in "SOS"
-//  $
-//], label: <Psatz-SOS>)
-//
-//Note that this is an instance of @SOS-feasibility, the SOS feasibility problem.
-//
-//Finally we also state Farkas' lemma. Note the vector notation $x >= 0$; it means that the 
-//components of the vector are all $>= 0$.
-//
-//#lemma([
-//  Let $A in RR^(m times n)$ and $b in RR^m$. Then exactly one of the following is true:
-//  #set enum(numbering: "i).") 
-//  + There exists $x in RR^n$ with $A x <= b$.
-//  + There exists $y in RR^m$ with $A^T y = 0$, $b^T y < 0$, and $y >= 0$.
-//  #set enum(numbering: "1).") 
-//], [])
-
-//= Geometric mechanics <sec-geometric-mechanics>
-//
-//This section will introduce various notions from geometric mechanics that we will
-//be using later. This section is based on @geometric_control_mechanical_systems.
-//
-//We will start by discussing rigid bodies, which will be the building blocks for more
-//complex mechanical systems. We will then introduce the kinetic energy metric and the 
-//Euler-Lagrange equations, as well as some examples along the way. We will always be working
-//in three dimensions here: Two dimensional systems just occur as a special case where
-//nothing happens in the third axis. Higher-dimensional systems are irrelevant for practical
-//purposes.
-//
-//== Rigidbody mechanics
-//
-//#definition("Reference frame", [
-//  A _reference frame_ is an element F = $(Sigma, O) in "SO"(3) times RR^3$. 
-//])
-//
-//We will sometimes  
-//denote the columns of $Sigma$ by $s_1, s_2, s_3$, which is obviously an orthogonal basis 
-//for $RR^3$
-//
-//The $3 times 3$-matrix $Sigma$ represents the orientation of the reference frame, and the 
-//vector $O$ represents the position of the origin. We will usually be working with a fixed
-//_spatial reference frame_, consistently denoted $F_s = (R_s, O_s)$. If some other 
-//reference frame $F_b = (R_b, O_b)$ is involved we will denote the
-//position of the body in the spatial reference frame by $r(t) = O_b - O_s$.
-//
-//#definition("Configuration manifold", [
-//  Given a finite set ${F_i}, i = 1, ..., N$ of reference frames, a 
-//  _configuration manifold_ is an immersed submanifold of the _free configuration manifold_, 
-//  denoted by $Q_"free"$  and defined as
-//  $
-//    Q_"free" = ("SO"(3) times RR^3 times ... times "SO"(3) times RR^3),
-//  $
-//  i.e. the product of $N$ copies of $"SO"(3) times RR^3$. 
-//])
-//
-//The configuration manifold represents the states (positions and orientations) of the 
-//$N$ rigidbodies making up a mechanical system. In a totally unconstrained system, it will
-//just equal $Q_"free"$.
-//
-//#note([
-//  Very often the submanifold $Q subset Q_"free"$ will be an embedded submanifold.
-//])
-//
-//#definition("Forward kinematic map", [
-//  Let ${F_i}$ be a finite set of reference frames. The map $pi_i : Q --> "SO"(3) times RR^3$
-//  that sends a point $x = (q_1, ..., q_n) in Q$ to the element 
-//  $(R_i, r_i = O_i - O_s) in "SO"(3) times RR^3$ is called the _forward kinematic map_.
-//])
-//
-//This is false!
-//
-//The configuration manifold also comes with "projections" onto the free parts. Specifically,
-//if ${F_i}$ is a finite set of reference frames, with a configuration manifold $Q$, then the
-//projection 
-//$
-//  times.big_(i = 1)^n "SO"(3) times RR^3 --> "SO"(3) times RR^3
-//$
-//onto the $i$-th factor induces a map $pi_i : Q --> "SO"(r) times RR^3$ by restriction. In 
-//other words, for a point $x = (q_1, ..., q_i) in Q$ in the configuration manifold, 
-//$pi_i (x) = q_i$ is just the orientation and position of the $i$-th reference frame.
-//
-//#example("Configuration manifold for a satellite", [
-//  Consider a physical system meant to represent a satellite in space, moving freely in all 
-//  directions. This system's configuration manifold can be described in a very simple
-//  way: we only have a single body, hence a single reference frame $F_b = (Sigma_b, O_b)$. 
-//  Since it moves freely, we can take the configuration manifold to be 
-//  $Q = Q_"free" = "SO"(3) times RR^3$. \
-//  If we are instead only interested in working with the orientation of the satellite, we
-//  may take the configuration manifold to be 
-//  $Q = "SO"(3) subset Q_"free"$.
-//])
-//
-//We can also form a slightly more interesting example. Compared to the classical theory of
-//mechanics, the geometric perspective describes the system in quite an elegant way.
-//
-//#example("n-link manipulator", [
-//  Consider an $n$-link manipulator in two dimensions, with the base of link $1$ being fixed 
-//  at the spatial origin $O_s$. The links are pairwise pinned together. We must then have $n$ 
-//  reference frames 
-//  $F_i = (Sigma_i, O_i)$, where $O_i$ represents the center of mass of the $i$-th part,
-//  and $Sigma_i$ the orientation. Denote the basis for $F_s$ by $s_1, s_2, s_3$, and 
-//  the basis for the $i$-th part by $s_(i,1), s_(j, 2), s_(i, 3)$.
-//  We now investigate the configuration manifold of this
-//  system. 
-//
-//  The orientation of body $1$, $Sigma_1$ is a matrix of the form 
-//  $
-//    Sigma_1 = mat(cos theta, -sin theta, 0 ; sin theta, cos theta, 0; 0, 0, 1).
-//  $
-//  Hence $Sigma_1$ can be viewed as an element of $"SO"(2)$. The same argument also works
-//  for an arbitrary $i$, so we conclude that $Sigma_i in "SO"(2)$. The position of body $1$
-//  was pinned, which means that $r_1 = O_1 - O_s$ is a fixed length (call it $l_1$) vector 
-//  determined by $r_1 = l_1 Sigma_1 s_1$. Since $l_1$ and $s_1$ are fixed, this is determined
-//  entirely by $Sigma_1$. Likewise, the $i$-th body position $r_i = O_i - O_s$ is determined
-//  by $r_i = l_i Sigma_i s_(i - 1, 1)$. By induction this is only dependent on the $Sigma_i$. 
-//  Hence each position and orientation of each frame is fully determined by an element of 
-//  $"SO"(2)$, so the configuration manifold is taken to be
-//  $
-//    Q = "SO"(2)^n subset Q_"free".
-//  $
-//  There is an even better way to write this: $"SO"(2)$ is actually diffeomorphic to the circle
-//  $S_1$, and hence $Q tilde.equiv (S^1)^n tilde.equiv T^n$ is the $n$-torus. In particular,
-//  for two joints we obtain the well-known torus $T^2$.
-//])
-//
-//== Kinetic energy and the Euler-Lagrance equations
-//
-//As we all know from Lagrangian mechanics, the time evolution of a mechanical system is given
-//by solving the Euler-Lagrange equations, which in turn find the stationary points of the 
-//Lagrangian $L = T - V$, where $T$ is the kinetic energy and $V$ is the potential energy.
-//
-//We will extend this to the geometric setting, and here we will see the first applications
-//of the Riemannian / affine connection formalisms to mechanics. In particular, the 
-//Euler-Lagrange equations have a very nice interpretation.
-//
-//Let us start with the simplest cases. We need to talk about mass and inertia to talk about 
-//kinetic energy, and this finally forces us to give a definition of what a rigdbody actually
-//is.
-//
-//#definition("Rigid body", [
-//  A _rigid body_ is a compact subset $B subset RR^3$, together with a reference frame 
-//  $F_b = (Sigma_b, O_b)$, as well as a finite Borel measure $mu$ on $RR^3$ with support equal 
-//  to $B$. The _mass_ of $B$ is defined as $mu(U) = integral_B d mu$.
-//])
-//
-//To keep the abstractness slightly under control, we provide some motivation for the measure-
-//theoretic aspect of a rigidbody. $mu$ simply represents the mass density of $B$. The reason
-//for using a measure is that we can rigorously consider points or lines with no thickness
-//as still having some mass. For example, if $B$ is a single point $chi$, then the measure 
-//$mu$ can be chosen so that any open subset of $RR^3$ that contains $chi$ has measure $m$,
-//and any other has measure $0$. Then the mass ends up being just $m$.
-//
-//From now on we will often denote a point in the rigidbody by $chi$. We will often denote a 
-//rigidbody by $(B, mu)$, leaving the reference frame $F_b$ implicit.
-//
-//#definition("Center of mass", [
-//  Let $(B, mu)$ be a rigidbody. The _center of mass_ of $B$ is 
-//  $
-//    chi_c = 1 / mu(B) integral_B chi d mu.
-//  $
-//  Note that here the integral is taken componentwise in $chi$.
-//])
-//
-//#note([
-//  The reference frame for a rigidbody will implicitly assume to be chosen such that the
-//  center of mass corresponds to $(0, 0, 0)$.
-//])
-//
-//Another important feature of rigidbodies is their inertia tensor.
-//
-//#definition("Inertia tensor", [
-//  Let $(B, mu)$ be a rigidbody, and let $chi_0 in RR^3$. The _inertia tensor of $B$ about 
-//  $chi_0$_ is a linear map $I_(chi_0) : RR^3 --> RR^3$ defined by
-//  $
-//    I_(chi_0) (v) = integral_B (chi - chi_0) times (v times (chi - chi_0)) d mu.
-//  $
-//], label: <def-inertia-tensor>)
-//
-//This yields a positive definite, symmetric matrix for the standard inner product on $RR^3$.
-//We'll often denote the inertia tensor about the center of mass by $I_c$.
-//
-//Now we can finally speak about _kinetic energy_. As we know, kinetic energy comes from
-//rotational and translational energy. However, first we need to say something about what it
-//means for a rigidbody to even undergo a motion.
-//
-//#definition("Motion", [
-//  Let $(B, mu)$ be a rigidbody. A _motion_ of $B$ is a smooth curve 
-//  $gamma : I --> "SO"(3) times RR^3$, denoted $gamma(t) = (R(t), r(t))$.
-//  The _position_ of a point $chi in B$ at time $t$ is 
-//  $x(t) = r(t) + R(t) chi$.
-//])
-//
-//At this point our notation seems to have broken down quite completely. But we trudge on...
-//
-//The rotation part $R(t)$ defines a skew-symmetric matrix $hat(Omega) (t) = R(t)^T dot(R)(t)$.
-//In $RR^3$, multiplication with a skew-symmetrix matrix is represented by cross product
-//with a vector, and the matrix $hat(Omega)$ is skew-symmetric. Hence we view it as a 
-//vector, denoted $Omega$.
-//
-//#definition("Kinetic energy", [
-//  Let $(B, mu)$ be a rigidbody undergoing a motion $gamma(t) = (R(t), r(t))$. The _kinetic
-//  energy_ of $B$ is defined as a sum 
-//  $
-//    T(t) = T_"trans" (t) + T_"rot" (t),
-//  $
-//  where $T_"trans" (t) = 1 / 2 mu(B) norm(dot(r)(t))^2$, and
-//  $T_"rot" = 1 / 2 chevron I_c (Omega(t)), Omega(t) chevron.r$.
-//])
-//
-//The components represent the rotational and translational kinetic energies.
-//
-//A problem arises when we want to consider more than just a single rigidbody, and perhaps
-//an interconnected set of them. As we have seen we take a configuration manifold representing
-//our system, and then do our mechanics there. But an abstract manifold has (a priori) no
-//inner product and norm! Unless... we use Riemannian manifolds. We will now make it 
-//precise what we mean by this.
-//
-//We will assume we have a set of $n$ rigidbodies ${(B_i, mu_i)}$, as well as a configuration
-//manifold $Q$ for their reference frames. Write $r_i = O_i - O_s$. 
-//
-//Now let $gamma : I --> Q$ be any differentiable curve starting at $q_0 in Q$. We get a 
-//differentiable curve $gamma_i = pi_i compose gamma : I --> "SO"(3) times RR^3$, starting
-//at $(R_(i, 0), r_(i, 0))$. The differential at $t = 0$ gives
-//$
-//  gamma_i '(0) = d gamma_i (0) (d / (d t)) in T_(q_0) Q,
-//$
-//a tangent vector in $T_q_0 Q$. Observing that $gamma_i$ is in fact a motion, we can associate
-//to this tangent vector (call it $v_0$) the number $T(0)$, which is the kinetic energy of the
-//rigidbody $(B_i, mu_i)$ under the motion $gamma_i$. For any tangent vector $v$ we can find a 
-//differentiable curve starting with $v$ as its velocity, and hence we can repeat this 
-//procedure to get a map $T_i : T Q --> RR$. This map represents the kinetic energy of the 
-//$i$-th rigidbody. This can be represented as a positive semidefinite $(0, 2)$-
-//tensor field, written 
-//$
-//  T_i (v) = 1 / 2 B_i (v, v).
-//$
-//Summing these gives the _kinetic energy metric_. 
-//
-//#definition("Kinetic energy metric", [
-//  The _kinetic energy metric_ on $Q$ is $g = B_1 + ... + B_n$.
-//])
-//
-//Next we will introduce the notion of Lagrangians.
-//
-//#definition("Lagriangian", [
-//  Let $Q$ be a configuration manifold. A (time-independent) _Lagrangian_ is a smooth map 
-//  $L : T Q --> RR$.
-//])
-//
-//The 
-//
-//The definition is very simple, and admits a lot of flexibility. We will narrow the range of
-//Lagrangians that we want to consider immediately: For a configuration manifold $Q$ with 
-//kinetic energy metric $g$, we may define the associated lagrangian to be 
-//$L_g (v) = g(v, v)$. We also recall that we have a uniquely determined Levi-Civita connection
-//$nabla_g$ on $Q$. In this case there is an extremely slick way to write down the 
-//Euler-Lagrange equations:
-//
-//#theorem("Euler-Lagrange equations with no potential energy", [
-//  In the situation described above, the solutions to the Euler-Lagrange equations are exactly 
-//  the geodesics of $nabla_g$.
-//], [
-//
-//])
-//
-//We can be a bit more sophisticated if we choose our configuration space to be a Lie group.
-//
-//#definition("SMCS on a Lie group", [
-//  A _SMCS on a Lie group_ is a 4-tuple $(G, I, {f^1, ..., f^m}, U)$, where 
-//  #set enum(numbering: "i)")
-//  + $G$ is an $n$-dimensional Lie group defining the configuration space,
-//  + $I$ is an inner product on the Lie algebra $frak(g)$, defining the kinetic energy
-//    metric via left translation,
-//  + ${f^1, ..., f^m}$ is a set of covectors in $frak(g)^*$, defining a collection of 
-//    left-invariant control forces,
-//  + $U subset RR^m$ is the control set.
-//])
-//
-//A _simpe mechanical system_ on $G$ is just a pair $(G, I)$. This allows us to define the 
-//body velocity in a nice way:
-//
-//#definition("Body velocity", [
-//  Let $gamma : I --> G$ be a differentiable curve. The _body velocity_ of $gamma$ is the 
-//  curve $v : I --> frak(g)$ defined by $t |-> (d L_(gamma(t)^(-1)))_(gamma(t)) gamma'(t)$.
-//])
-//
-//Now the Euler-Lagrange equations can be stated in a new way:
-//
-//#theorem("Euler-Poincaré equations", [
-//  Consider an SMCS on a Lie group $(G, I, {f^1, ..., f^m}, U)$. Assume the control inputs
-//  (what does this mean?) $u^a : I --> RR$ are locally integrable. The locally absolutely 
-//  differentiable curve $gamma : I --> G$ satisfies the governing equations
-//  $
-//    nabla_(gamma'(t)) gamma'(t) = 
-//    sum_(a = 1)^m G_I^sharp ((d^* L_(gamma(t)^(-1)))_(gamma(t)) (f^a) )
-//  $
-//  iff. there are locally absolutely continuous $v : I --> frak(g)$ such that
-//  $
-//    gamma'(t) = (d L_(gamma(t)))_e v(t), \
-//    v'(t) - I^sharp ("ad"^*_(v(t)) I^flat (v(t))) = sum_(a = 1)^m u_a (t) I^sharp (f^a).
-//  $
-//], [
-//  Literally what the fuck
-//])
-//
-//The connection is in this case the Levi-Civita connection that comes from the kinetic energy 
-//metric, which again comes from the inner product on $frak(g)$.
 
 = Control Barrier Functions in the classical setting <sec-classical-cbf>
 
@@ -1860,15 +1442,15 @@ $<eqn-nonlin-system>
 
 where $Phi : RR^n times RR^m --> RR^n$ is locally Lipschitz. Suppose we have some 
 (usually stabilizing) controller $k : RR^n --> RR^m$. Then the state feedback $u = k(x)$ 
-makes the system stable. Suppose $S subset RR^n$ is a subset of states that we declare
+makes the system stable. Suppose $cal(S) subset RR^n$ is a subset of states that we declare
 to be the _safe set_. In order to ensure that our controller $k$ is actually safe, we need 
-to guarantee that any solution trajectories never leave $S$. Hence, consider a function 
+to guarantee that any solution trajectories never leave $cal(S)$. Hence, consider a function 
 $h : RR^n --> RR$ and the set 
 $
-  C = {x in RR^n | h(x) >= 0}.
+  cal(C) = {x in RR^n | h(x) >= 0}.
 $
-We would like $C$ to be a subset of $S$, and to be able to find a controller $k$ that 
-renders $C$ forward invariant. In that case, $C$ is a certified safe operating region. A
+We would like $cal(C)$ to be a subset of $cal(S)$, and to be able to find a controller $k$ that 
+renders $cal(C)$ forward invariant. In that case, $cal(C)$ is a certified safe operating region. A
 sufficient condition to ensure that this happens is that $h$ is a _control barrier function_.
 
 #definition("Control barrier function", [
@@ -1879,7 +1461,7 @@ sufficient condition to ensure that this happens is that $h$ is a _control barri
   increasing and satisfy $alpha(0) = 0$, and 
   $lim_(r -> plus.minus oo) alpha(r) = plus.minus oo$.] 
   $alpha in cal(K)^e_oo$ such that for all
-  $x in C$ (as defined above),
+  $x in cal(C)$ (as defined above),
 
   $
     sup_(u in RR^m) (partial h) / (partial x) Phi(x, u) > -alpha(h(x)).
@@ -1900,7 +1482,7 @@ says.
 #proposition([
   Let $h : RR^n --> RR$ be a CBF. Then the set 
   $
-    C = {x in RR^n | h(x) >= 0}
+    cal(C) = {x in RR^n | h(x) >= 0}
   $
   is positive invariant under any input $u = k(x)$ satisfying the CBF condition 
   @eqn-cbf-condition.
@@ -1939,8 +1521,11 @@ The QP also has a closed-form solution, which we will outline in the next chapte
 
 = Geometric CBF theory <sec-theory>
 
-This section will tie together the preceding three chapters, generalizing the CBF theory
+This section will tie together the preceding two chapters, generalizing the CBF theory
 into a differential-geometric language.
+
+Technical note: This chapter usually assumes smoothness ($C^oo$), but in most cases this
+can be relaxed to $C^1$ or $C^2$. The smoothness is assumed just for ease of presentation.
 
 == Control systems and control barrier functions
 
@@ -2035,7 +1620,7 @@ this is written in terms of forward invariance with respect to the dynamics.
 
 #definition("Forward invariance", [
   Let $X$ be a vector field on $M$, i.e. a section of the tangent bundle. A set 
-  $cal(C) subset M$ is _forward invariant_ for $X$ if the flow $phi_t (p_0)$ from any 
+  $cal(C) subset M$ is _forward invariant_ for $X$ if the flow $theta_t (p_0)$ from any 
   $p_0 in cal(C)$ remains in the set $cal(C)$ for all times $t$ in the maximal existence 
   interval $I_(>= 0) (p_0)$.
 ])
@@ -2044,29 +1629,29 @@ The below proposition can be stated much more generally (it is known as _Nagumo'
 but for our purposes this simpler version will be sufficient.
 
 #proposition([
-  Let $X$ be a smooth vector field on $RR^n$, and let $g : RR^n --> RR$ be a smooth map.
+  Let $Y$ be a smooth vector field on $RR^n$, and let $g : RR^n --> RR$ be a smooth map.
   If zero is a regular value for $g$, then write $F = g^(-1) (RR_(>=0))$. We have that $F$ 
   is forward invariant for $Y$ 
-  if $chevron Y_p, nabla g(p) chevron.r >= 0$ for every $p in partial F$.
+  if $chevron Y_p, "grad" g(p) chevron.r >= 0$ for every $p in partial F$.
 ], [
   Example 4.1.29 and Theorem 4.1.28 from @manifolds_tensor_analysis.
 ], label: <cor-nagumo>)
 
 Note that here the inner product notation is just the inner product in Euclidean 
-space. In fact, the result generalizes to locally Lipschitz $X$.
+space. In fact, the result generalizes to locally Lipschitz $Y$.
 
 We will use a lemma derived from this. Since we could not find a reference, we give a full
 proof.
 
 #lemma([
   Let $g in C^oo (RR^n)$ have $0$ as a regular value, and write $F = g^(-1) (RR_(>=0))$.
-  Let $Y$ be a locally Lipschitz vector field on $RR^n$ with flow $phi_t$, and let 
+  Let $Y$ be a locally Lipschitz vector field on $RR^n$ with flow $theta_t$, and let 
   $V subset RR^n$ be open with 
   $
     d g_x (Y_x) >= 0 quad forall space x in g^(-1) (0) inter V.
   $
   Then for every $x_0 in F inter V$ there is an $epsilon > 0$ such that 
-  $phi_t (x_0) in F inter V$ for all $t in [0, epsilon)$.
+  $theta_t (x_0) in F inter V$ for all $t in [0, epsilon)$.
 ], [
   Choose $delta > 0$ such that $overline(B_(2 delta) (x_0)) subset V$. Let 
   $chi : RR^n --> [0,1 ]$ be a smooth bump function which is $1$ on $B_delta (x_0)$ and 
@@ -2076,13 +1661,13 @@ proof.
   $
     d g_x (tilde(Y)_x) = chi(x) d g_x (Y_x) >= 0,
   $
-  and is zero outside $V$. Note that $d g_x (tilde(Y)_x) = chevron tilde(Y)_x, nabla g(x)$.
-  Thus $F$ is forward invariant, and by continuity of $t |-> phi_t (x_0)$, there exists 
-  $epsilon > 0$ such that $phi_t (x_0) in B_delta (x_0)$ for all $t in [0, epsilon)$. 
-  On $B_delta (x_0)$, $tilde(Y) = Y$, so $t |-> phi_t (x_0)$ is an integral curve of 
+  and is zero outside $V$. Note that $d g_x (tilde(Y)_x) = chevron tilde(Y)_x, "grad" g(x) chevron.r$.
+  Thus $F$ is forward invariant, and by continuity of $t |-> theta_t (x_0)$, there exists 
+  $epsilon > 0$ such that $theta_t (x_0) in B_delta (x_0)$ for all $t in [0, epsilon)$. 
+  On $B_delta (x_0)$, $tilde(Y) = Y$, so $t |-> theta_t (x_0)$ is an integral curve of 
   $tilde(Y)$ starting at $x_0$. By uniqueness it must agree with the flow of $tilde(Y)$
-  at $x_0$, and since the latter remains in $cal(C)$, we conclude that the former must
-  as well. Thus $phi_t (x_0) in F inter B_delta (x_0) subset F inter V$ for 
+  at $x_0$, and since the latter remains in $F$, we conclude that the former must
+  as well. Thus $theta_t (x_0) in F inter B_delta (x_0) subset F inter V$ for 
   $t in [0, epsilon)$.
 ], label: <lem-nagumo>)
 
@@ -2095,15 +1680,15 @@ be forward invariant.
   invariant if either:
   #set enum(numbering: "i)")
   + Zero is a regular value of $h$, and 
-   $chevron d h_p, X_p chevron.r = d h_p (X_p) >= 0$ for all 
+   $chevron d h_p ; X_p chevron.r = d h_p (X_p) >= 0$ for all 
    $p in partial cal(C)$; 
-  + There is a locally Lipschitz $alpha in Kappa_oo$ and an open set $cal(D) supset cal(C)$
+  + There is a locally Lipschitz $alpha in cal(K)^e_oo$ and an open set $cal(D) supset cal(C)$
     for which $d h_p (X_p) >= - alpha(h(p))$ for all $p in cal(D)$.
 ], [
 
   i): Since any integral curve of $X$ starting in and leaving
   $cal(C)$ must cross $partial cal(C)$, it is sufficient to prove that for any 
-  $p_0 in partial cal(C)$, there is an $epsilon > 0$ for which $phi_t (p_0) in cal(C)$ for all
+  $p_0 in partial cal(C)$, there is an $epsilon > 0$ for which $theta_t (p_0) in cal(C)$ for all
   $t in [0, epsilon)$.
 
   Fix any $p_0 in partial cal(C)$; then $h(p_0) = 0$. Since zero is a
@@ -2154,19 +1739,19 @@ be forward invariant.
   $
 
   Now by the assumption on $d h_p (X_p)$ and @lem-nagumo, we have that there exists an 
-  $epsilon > 0$ so that $phi_t (p_0) in cal(C)$ for all $t in [0, epsilon)$. Hence $cal(C)$
+  $epsilon > 0$ so that $theta_t (p_0) in cal(C)$ for all $t in [0, epsilon)$. Hence $cal(C)$
   is forward invariant for $X$. 
 
-  Now suppose (ii) holds. Let $phi_t^cal(D)(p_0)$ be the flow of the restriction 
+  Now suppose (ii) holds. Let $theta_t^cal(D)(p_0)$ be the flow of the restriction 
   $X|_cal(D)$ of $X$ to $cal(D)$, and let $I^cal(D)(p_0)$ be its maximal interval of 
-  existence. Define $y(t) = h(phi_t^cal(D)(p_0))$, by the chain rule 
-  $dot(y)(t) = d h_p (X_p)$ at $p = phi_t^cal(D)(p_0)$. The hypothesis then tells us that 
+  existence. Define $y(t) = h(theta_t^cal(D)(p_0))$, by the chain rule 
+  $dot(y)(t) = d h_p (X_p)$ at $p = theta_t^cal(D)(p_0)$. The hypothesis then tells us that 
   $dot(y) >= alpha(y)$, $y(0) = h(p_0) >= 0$. Now apply the comparison lemma (lemma 3.4) in
   @khalil to the system $dot(z) = -alpha(z)$, $z(0) = 0$. It is easy to see that 
   $z(t) >= 0 space forall space t$, and hence $y(t) >= 0$ as well. Hence 
-  $h(phi_t^cal(D)(p_0)) >= 0$ for all $t$, and since $p_0$ was arbitrary, we conclude that 
-  $phi^cal(D)_t (p_0)$ remains in $cal(C)$ for any $p_0 in cal(C)$. Uniqueness of flows
-  then tells us that $phi_t^cal(D)(p_0) = phi_t (p_0)$ for all $t in I_(>= 0)(p_0)$, from
+  $h(theta_t^cal(D)(p_0)) >= 0$ for all $t$, and since $p_0$ was arbitrary, we conclude that 
+  $theta^cal(D)_t (p_0)$ remains in $cal(C)$ for any $p_0 in cal(C)$. Uniqueness of flows
+  then tells us that $theta_t^cal(D)(p_0) = theta_t (p_0)$ for all $t in I_(>= 0)(p_0)$, from
   which we conclude forward invariance of $cal(C)$. 
 ], label: <thm-forward-invariance>)
 
@@ -2180,7 +1765,7 @@ geometric definition of a CBF.
   A function $h in C^oo (M)$ defining a safe set $cal(C) = h^(-1) (RR_(>= 0))$ is a 
   _control barrier function_ (CBF) for a nonlinear system $Sigma$ with input bundle 
   $pi : U --> M$ and dynamics $Phi : U --> T M$ if there is a locally
-  Lipschitz $alpha in Kappa^e_oo$ for which 
+  Lipschitz $alpha in cal(K)^e_oo$ for which 
 
   $
     sup_(u_p in U_p) d h_p Phi (u_p) > -alpha(h(p)) quad forall p in cal(C).
@@ -2238,7 +1823,7 @@ space. Notice that $G_p : U_p --> T_p M$ is a linear map, and if the systems are
 we have an inner product on both of these, meaning we can consider the adjoint $G_p^*$ which
 is defined to be (at each $p in M$) the unique linear map such that
 $
-  chevron v_p G_p u_p chevron.r_M = chevron G_p^* v_p, u_p chevron.r_U.
+  chevron v_p, G_p u_p chevron.r_M = chevron G_p^* v_p, u_p chevron.r_U.
 $
 
 Now let us consider the procedure of creating a safe input from a possibly unsafe one, given
@@ -2256,13 +1841,13 @@ global analytic solution exists for this problem, which we will now describe.
 
 #theorem("Global solution of CBF-QP", [
   Let $Sigma$ be a control system with a desired controller $kappa in Gamma(U)$. If $h$
-  is a CBF for $Sigma$ on $cal(D) supset cal(C)$, and $alpha in Kappa_oo$, then for each
+  is a CBF for $Sigma$ on $cal(D) supset cal(C)$, and $alpha in cal(K)^e_oo$, then for each
   $p in cal(D)$, the unique solution to the CBF-QP @problem-CBF-QP is given by:
 
   $
-    kappa_("QP")(p) = kappa(p) + lambda_"QP" (a(p), b(p)) G_p^* nabla h_p,
+    kappa_("QP")(p) = kappa(p) + lambda_"QP" (a(p), b(p)) G_p^* "grad" h_p,
   $
-  where $G_p^*$ is the adjoint of $G_p$, $nabla h$ is the Riemannian gradient of $h$, 
+  where $G_p^*$ is the adjoint of $G_p$, $"grad" h$ is the Riemannian gradient of $h$, 
   and $lambda_"QP", a, b$ are defined by:
 
   $
@@ -2273,19 +1858,19 @@ global analytic solution exists for this problem, which we will now describe.
 
   $
     a(p) &= alpha(h(p)) + 
-      chevron nabla h_p, f_p chevron.r + chevron nabla h_p, G_p kappa(p) chevron.r \
-    b(p) &= norm(G_p^* nabla h_p)^2
+      chevron "grad" h_p, f_p chevron.r + chevron "grad" h_p, G_p kappa(p) chevron.r \
+    b(p) &= norm(G_p^* "grad" h_p)^2
   $
 ], [
   We start by noting that the constraint in @problem-CBF-QP can be written in terms of the 
   Riemannian gradient as 
   $
-    chevron nabla h_p, f_p chevron.r_M + chevron nabla h_p, G_p u_p chevron.r_M 
+    chevron "grad" h_p, f_p chevron.r_M + chevron "grad" h_p, G_p u_p chevron.r_M 
     >= -alpha(h(p)).
   $<eqn-constraint-riem-gradient>
   With this formulation in mind, we split into three cases:
 
-  (i): $b(p) = 0$. Here $G_p^* nabla h_p = 0$, and the CBF condition 
+  (i): $b(p) = 0$. Here $G_p^* "grad" h_p = 0$, and the CBF condition 
 
   $
     sup_(u_p in U_p) d h_p Phi(u_p) > -alpha(h(p)) quad forall p in cal(C)
@@ -2305,47 +1890,47 @@ global analytic solution exists for this problem, which we will now describe.
   $u_p in U_p$ is feasible iff.
 
   $
-    chevron nabla h_p, f_p chevron.r_M + chevron nabla h_p, G_p u_p chevron.r_M 
+    chevron "grad" h_p, f_p chevron.r_M + chevron "grad" h_p, G_p u_p chevron.r_M 
     >= -alpha(h(p)).
   $
 
-  By adding and subtracting $nabla h_p, G_p kappa(p)$, we can rewrite this as
+  By adding and subtracting $chevron "grad" h_p, G_p kappa(p) chevron.r_M$, we can rewrite this as
   $
-    chevron nabla h_p, G_p (u_p - kappa(p)) chevron.r_M >= -a(p) \
-    <==> chevron G_p^* nabla h_p, u_p - kappa(p) chevron.r_U >= -a(p).
+    chevron "grad" h_p, G_p (u_p - kappa(p)) chevron.r_M >= -a(p) \
+    <==> chevron G_p^* "grad" h_p, u_p - kappa(p) chevron.r_U >= -a(p).
   $
   Since $-a(p) > 0$, we can square both sides to get 
   $
-    chevron G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 >= a(p)^2.
+    chevron G_p^* "grad" h_p, u_p - kappa(p) chevron.r_U^2 >= a(p)^2.
   $
   By the Cauchy-Schwarz-Bunyakovski inequality, we have 
   $
-    a(p)^2 <= chevron G_p^* nabla h_p, u_p - kappa(p) chevron.r_U^2 
-    <= norm(G_p^* nabla h_p)_U^2 norm(u_p - kappa(p))_U^2,
+    a(p)^2 <= chevron G_p^* "grad" h_p, u_p - kappa(p) chevron.r_U^2 
+    <= norm(G_p^* "grad" h_p)_U^2 norm(u_p - kappa(p))_U^2,
   $
-  so dividing through by $norm(G_p^* nabla h_p)_U^2$ gives the bound
+  so dividing through by $norm(G_p^* "grad" h_p)_U^2$ gives the bound
   $
-    norm(u_p - kappa(p))_U^2 >= a(p)^2 / norm(G_p^* nabla h_p)_U^2,
+    norm(u_p - kappa(p))_U^2 >= a(p)^2 / norm(G_p^* "grad" h_p)_U^2,
   $
   which we can see is a lower bound on the objective function. This lower bound is 
   clearly constant in $u_p$, and valid over the whole feasible set at $p$. If we substitute
   the proposed solution (which in this case becomes) 
-  $hat(u)_p = kappa(p) - a(p)/b(p)G_p^* nabla h_p$, we see that $hat(u)_p$ is both feasible
+  $hat(u)_p = kappa(p) - a(p)/b(p)G_p^* "grad" h_p$, we see that $hat(u)_p$ is both feasible
   and attains the lower bound, so it must be an optimal solution. Indeed, we can verify this 
-  explicitly. Note that in this case, $b(p) = norm(G_p^* nabla h_p)_U^2$. 
+  explicitly. Note that in this case, $b(p) = norm(G_p^* "grad" h_p)_U^2$. 
   The solution is feasible, since
   $
-    &chevron G_p^* nabla h_p, hat(u)_p - kappa(p) chevron.r_U \
-    = &chevron G_p^* nabla h_p, -a(p)/b(p)G_p^* nabla h_p chevron.r_U \
-    = &-a(p)/b(p)norm(G_p^* nabla h_p)_U^2 \
+    &chevron G_p^* "grad" h_p, hat(u)_p - kappa(p) chevron.r_U \
+    = &chevron G_p^* "grad" h_p, -a(p)/b(p)G_p^* "grad" h_p chevron.r_U \
+    = &-a(p)/b(p)norm(G_p^* "grad" h_p)_U^2 \
     = &-a(p). 
   $
   Moreover, this solution achieves the lower bound:
   $
     &norm(hat(u)_p - kappa(p))_U^2 \
-    = &norm(-a(p)/b(p) G_p^* nabla h_p)_U^2 \
-    = &a(p)^2 norm(G_p^* nabla h_p)_U^2 / b(p)^2 \
-    = &a(p)^2 1 / norm(G_p^* nabla h_p)_U^2.
+    = &norm(-a(p)/b(p) G_p^* "grad" h_p)_U^2 \
+    = &a(p)^2 norm(G_p^* "grad" h_p)_U^2 / b(p)^2 \
+    = &a(p)^2 1 / norm(G_p^* "grad" h_p)_U^2.
   $
   Finally, uniqueness of the solution follows from the strict convexity of the cost function
   and the convexity of the constraint. 
@@ -2368,32 +1953,32 @@ when we close the loop. The next corollary proves this.
   locally Lipschitz. On the set ${ b > 0 }$, we write $lambda(a, b) = max(0, g)$ with
   $g(a, b) = -a / b$. Then we can compute that 
   $
-    nabla g = (- 1 / b, a / b^2).
+    "grad" g = (- 1 / b, a / b^2).
   $
-  Now define an open set $K_(epsilon, M) = {b > epsilon, abs(a) < m}$. This is convex, and the
+  Now define an open set $K_(epsilon, M) = {b > epsilon, abs(a) < M}$. This is convex, and the
   collection of all these covers ${ b > 0 }$. Moreover, on $K_(epsilon, M)$ we can 
   bound the gradient of $g$ by
   $
-    norm(nabla g) = sqrt(1 / b^2 + a^2 / b^4) < sqrt(epsilon^(-2) + M^2 epsilon^(-4)) = L.
+    norm("grad" g) = sqrt(1 / b^2 + a^2 / b^4) < sqrt(epsilon^(-2) + M^2 epsilon^(-4)) = L.
   $ 
   Now since $K_(epsilon, M)$ is convex, we may apply the mean value theorem to obtain
   $
-    abs(g(x) - g(y)) <= abs(nabla g((1 - c) x + c y)) norm(x - y) <= L norm(x - y),
+    abs(g(x) - g(y)) <= abs("grad" g((1 - c) x + c y)) norm(x - y) <= L norm(x - y),
   $
   for some $c in RR$. This shows that $g$ is locally Lipschitz, and since $max$ is known
   to be locally Lipschitz, we conclude that $lambda_"QP"$ is locally Lipschitz on the 
   desired subset of $RR^2$.
   Now note that since $h$ is a CBF on $cal(D)$, $b(p) = 0$ implies $G_p = 0$, which
   then implies by the CBF
-  inequality in @def-CBF, $chevron nabla h_p, f_p chevron.r > - alpha(h(p))$, so
+  inequality in @def-CBF, $chevron "grad" h_p, f_p chevron.r > - alpha(h(p))$, so
   $a(p) > 0$. On the other hand, if $a(p) <= 0$, we get $b(p) > 0$. Indeed, if $b(p) = 0$,
   then
   $
-    alpha(h(p)) + chevron nabla h_p, f_p chevron.r_M <= 0,
+    alpha(h(p)) + chevron "grad" h_p, f_p chevron.r_M <= 0,
   $
   but also
   $
-    chevron nabla h_p, f_p chevron.r_M > -alpha(h(p)),
+    chevron "grad" h_p, f_p chevron.r_M > -alpha(h(p)),
   $
   which is clearly a contradiction. Hence $b(p) > 0$. This shows that $(a(p), b(p)) in P$ for
   all $p in cal(D)$. Now since $a$ and $b$ are locally Lipschitz (they only consist of 
@@ -2413,15 +1998,15 @@ precise definition here, generalizing Definition 2 from @smooth_safety_filters.
   $cal(D)$ an open neighbourhood of $cal(C)$, with $alpha in cal(K)^e_oo$ from the 
   CBF inequality. A _safety filter_ is an assignment $S : Gamma(U) --> Gamma(U|_cal(D))$, with
   the following properties:
-  - $d h_p Phi(S(kappa_d)(p)) >= -alpha(p)$ for all $p in cal(D)$,
+  - $d h_p Phi(S(kappa_d)(p)) >= -alpha(h(p))$ for all $p in cal(D)$,
   - $S(kappa_d)$ is locally Lipschitz whenever $kappa_d$ and $alpha$ are.
   If $S$ preserves smoothness of $kappa_d$, $alpha$, then we call it a _smooth safety filter_.
 ])
 
-#example("", [
+#example("Safety filter", [
   As we can clearly see from @thm-CBF-QP-solution and @cor-nonsmooth-solution, the assignment
   $
-    S(kappa_d)(p) = kappa_d (p) + lambda_"QP" (a(p), b(p)) G_p^* nabla h_p = kappa_"QP" (p)
+    S(kappa_d)(p) = kappa_d (p) + lambda_"QP" (a(p), b(p)) G_p^* "grad" h_p = kappa_"QP" (p)
   $
   is a safety filter.
 ])
@@ -2452,16 +2037,16 @@ Moreover, in this case the filtered input $S(kappa_d)$ extends to a globally-def
 controller in $Gamma(U)$. In other words, the modified safety filter (where we 
 replace $lambda_"QP"$ by $lambda_"HS"$)
 $
-  S(kappa_d)(p) = kappa_d (p) + lambda_"HS" (a(p), b(p)) G_p^* nabla h_p
+  S(kappa_d)(p) = kappa_d (p) + lambda_"HS" (a(p), b(p)) G_p^* "grad" h_p
 $
 is a smooth safety filter.
 
 #proofcorollary([
   Let $Sigma$ be a control-affine system and $h$ a CBF for $Sigma$ on an open neighbourhood
-  $cal(D) supset cal(C)$ with a smooth $alpha in cal(K)_oo$. For any smooth 
+  $cal(D) supset cal(C)$ with a smooth $alpha in cal(K)^e_oo$. For any smooth 
   $kappa in Gamma(U)$, the map $kappa_"HS" : cal(D) --> U$, given by 
   $
-    kappa_"HS" (p) = kappa(p) + lambda_"HS" (a(p), b(p)) G_p^* nabla h_p,
+    kappa_"HS" (p) = kappa(p) + lambda_"HS" (a(p), b(p)) G_p^* "grad" h_p,
   $
   is smooth and satisfies $d h_p Phi(kappa_"HS" (p)) >= -alpha(h(p))$ for all $p in cal(D)$.
   Further, there is a globally-defined smooth controller $tilde(kappa)_"HS" in Gamma(U)$ for
@@ -2470,7 +2055,7 @@ is a smooth safety filter.
 ], [
   To prove this, we start by noting that the proof of Theorem 2 in @smooth_safety_filters
   can be adapted to this proposition to verify that 
-  $d h_p Phi(kappa_"HS" (p)) >= -alpha(h(p))$ (if time permits, we should do this). Then
+  $d h_p Phi(kappa_"HS" (p)) >= -alpha(h(p))$. Then
   Lemma 10.12 in @leesmooth gives the desired extension $kappa_"HS"$.
 ], label: <cor-safety-filter>)
 
@@ -2532,16 +2117,16 @@ $Phi : T Q --> T (T Q)$. Hence we will continue to work in the Levi-Civita
 formalism that we have now set up.
 
 #definition("(Un)actuated distribution", [
-  Let $Sigma$ be an SMCS. The _unactuated distribution_ $U Q$ of $Sigma$ is the coannihilator
+  Let $Sigma$ be an SMCS. The _unactuated distribution_ $cal(U) Q$ of $Sigma$ is the coannihilator
   of the input codistribution. Explicitly, 
   $
-    U_q Q = {v_q in T_q Q | chevron F_q ; v_q chevron.r = 0 quad forall F_q in cal(F)_q}.
+    cal(U)_q Q = {v_q in T_q Q | chevron F_q ; v_q chevron.r = 0 quad forall F_q in cal(F)_q}.
   $
-  The _actuated distribution_ $A Q$ is its $g$-orthogonal complement, so 
-  $A_q Q = U_q Q^perp$.
+  The _actuated distribution_ $cal(A) Q$ is its $g$-orthogonal complement, so 
+  $cal(A)_q Q = cal(U)_q Q^perp$.
 ])
 
-We should interpret this as meaning: $U Q$ consists of all tangent vectors that result in no
+We should interpret this as meaning: $cal(U) Q$ consists of all tangent vectors that result in no
 change when some input $F_q$ is applied to it, in other words it tells us the directions
 in which it is impossible to move given any input.
 
@@ -2549,9 +2134,9 @@ We should also note: As expected, $cal(A)_q Q$ is related to the input forces: W
 $cal(A)_q Q tilde.equiv sharp(cal(F)_q)$.
 
 By construction, at each configuration $q in Q$, the tangent space $T_q Q$ splits as the direct
-sum $T_q Q = A_q Q plus.o U_q Q$. Thus, for every $v_q in T_q Q$ there is a unique 
-$v_q^A in A_q Q$ and $v_q^U in U_q Q$ for which $v_q = v_q^A + v_q^U$. This splitting induces 
-vector bundle maps $pi_A, pi_U : T Q --> T Q$, which project onto the factors of $T Q$. 
+sum $T_q Q = cal(A)_q Q plus.o cal(U)_q Q$. Thus, for every $v_q in T_q Q$ there is a unique 
+$v_q^cal(A) in cal(A)_q Q$ and $v_q^cal(U) in cal(U)_q Q$ for which $v_q = v_q^cal(A) + v_q^cal(U)$. This splitting induces 
+vector bundle maps $pi_cal(A), pi_cal(U) : T Q --> T Q$, which project onto the factors of $T Q$. 
 It is useful to understand the interaction between the covariant derivative and these maps.
 
 #lemma([
@@ -2575,8 +2160,8 @@ It is useful to understand the interaction between the covariant derivative and 
   by @cov-derivative-properties again we have that 
   $
     X(A(omega, Y)) = nabla_X A(omega, Y) &= nabla_X chevron omega; A compose Y chevron.r \
-    &= chevron nabla_X omega, A compose Y chevron.r 
-    + chevron omega, nabla_X (A compose Y) chevron.r.
+    &= chevron nabla_X omega; A compose Y chevron.r 
+    + chevron omega; nabla_X (A compose Y) chevron.r.
   $
   Using these substitutions, we see that we can reduce the equation to 
   $
@@ -2608,52 +2193,52 @@ We begin with the simplest task first: Defining what it means to be a safety spe
 #definition("Safety specification", [
   A _configuration safety specification_ on a manifold $Q$ is a function $h_0 in C^oo (Q)$ for
   which zero is a regular value. We denote its superlevel set $h_0^(-1) (RR_(>= 0))$ by
-  $C_0$.
+  $cal(C)_0$.
 ])
 
 We will assume that some safety specification $h_0$ is already given. The first task is to
 generate a smooth, safe velocity vector field on $Q$ for the configuration safety specification
 $h_0$. To accomplish this, we construct a smooth vector field $kappa in frak(X)(Q)$ for which
-$d (h_0)_q kappa_q > -alpha(h_0(q))$, for all $q$ in some open set $D_0 supset C_0$ and some
-$alpha in cal(K)_oo$. Let us recall the single integrator system from @ex-integrator. We start
+$(d h_0)_q kappa_q > -alpha(h_0(q))$, for all $q$ in some open set $cal(D)_0 supset cal(C)_0$ and some
+$alpha in cal(K)^e_oo$. Let us recall the single integrator system from @ex-integrator. We start
 by showing that designing $kappa$ is reducible to designing a smooth safety filter for 
 the single integrator on $Q$.
 
 #lemma([
   Let $h_0$ be a safety specification and $kappa_"HS"^Q in frak(X)(Q)$ be any smooth safety
-  filter for the single integrator on $Q$. Then there is an open set $D_0 supset C_0$ on
+  filter for the single integrator on $Q$. Then there is an open set $cal(D)_0 supset cal(C)_0$ on
   which 
   $
     kappa_q = kappa_"HS"^Q (q) + delta "grad" h_0|_q
   $
-  satisfies $d (h_0)_q kappa_q > -alpha(h_0(q))$ for all $q in D_0$ and any $delta > 0$.
+  satisfies $(d h_0)_q kappa_q > -alpha(h_0(q))$ for all $q in cal(D)_0$ and any $delta > 0$.
   Here $alpha$ is again some $cal(K)^e_oo$ function.
 ], [
   Recall what it means to be a "safety filter": from @cor-safety-filter we see that 
-  $kappa_"HS"^Q$ should be a map $frak(X)(Q) times D_0 --> T Q$. For any 
+  $kappa_"HS"^Q$ should be a map $frak(X)(Q) times cal(D)_0 --> T Q$. For any 
   $kappa in frak(X)(Q)$ it should satisfy 
   $
-    kappa_"HS"^Q (kappa, p) = kappa(p) + lambda_"HS"(a(p), b(p)) G_p^* nabla h_p.
+    kappa_"HS"^Q (kappa, p) = kappa(p) + lambda_"HS" (a(p), b(p)) G_p^* "grad" h_p.
   $
   However, this requires $h_0$ to be a CBF for the single integrator on $Q$, which we 
   now will prove is the case.
 
-  Fix some smooth $alpha in cal(K)^oo$, and let $V supset C_0$ be an open set for which 
-  $V backslash C_0$ contains no critical points. For any $q in V$, either $h_0 (q) > 0$ or $d (h_0)_q$ is nonzero, since there
+  Fix some smooth $alpha in cal(K)^e_oo$, and let $V supset cal(C)_0$ be an open set for which 
+  $V backslash cal(C)_0$ contains no critical points. For any $q in V$, either $h_0 (q) > 0$ or $(d h_0)_q$ is nonzero, since there
   are no critical points. This implies that 
 
   $
-    sup_(v_q in T_q Q) d (h_0)_q (v_q) > -alpha(h_0 (q)),
+    sup_(v_q in T_q Q) (d h_0)_q (v_q) > -alpha(h_0 (q)),
   $
 
-  since if $h_0 (q) > 0$ we may pick $v_q = 0$, and otherwise $(h_0)_q$ is nonzero, meaning
+  since if $h_0 (q) > 0$ we may pick $v_q = 0$, and otherwise $(d h_0)_q$ is nonzero, meaning
   that we can choose the LHS arbitrarily large. Thus $h_0$ is a CBF on the single integrator.
   Then @cor-safety-filter gives a smooth safety filter $kappa_"HS"^Q$ with a non-strict barrier
-  inequality on an open set $D_0 supset C_0$, namely
+  inequality on an open set $cal(D)_0 supset cal(C)_0$, namely
   $
     d h_p kappa_"HS"^Q (p) >= -alpha(h(p)).
   $
-  Adding $delta "grad" h_0$ to $kappa_"HS"^Q$ makes the inequality strict on $D_0$. To see this,
+  Adding $delta "grad" h_0$ to $kappa_"HS"^Q$ makes the inequality strict on $cal(D)_0$. To see this,
   simply note that 
 
   $
@@ -2666,13 +2251,13 @@ the single integrator on $Q$.
 
 This means that, given any configuration safety specification, we can find a smooth, globally
 defined safe vector field that satisfies a strict barrier condition on a neighbourhood of 
-$C_0$. 
+$cal(C)_0$. 
 
 Now we will discuss the construction of a CBF for a mechanical system. We will consider
 the CBF candidate 
 
 $
-  h(v_q) = h_0 (q) - epsilon / 2 norm((v_q - kappa_q)^A)^2
+  h(v_q) = h_0 (q) - epsilon / 2 norm((v_q - kappa_q)^cal(A))^2
 $<eqn-CBF-from-safety-spec>
 
 for $v_q in T_q Q$, where $epsilon > 0$ is a design parameter and $norm(dot)$ is induced
@@ -2693,34 +2278,34 @@ $d h_v_q Phi (v_q, F_q)$ are equivalent, our CBF theory translates immediately.
   Let $Sigma$ be an SMCS and $kappa in frak(X)(Q)$. Consider the CBF candidate $h$ described 
   above. For any $v_q in T_q Q$ and $F_q in cal(F)_q$, we have
   $
-    dot(h)(v_q, F_q) = d(h_0)_q (v_q) + epsilon chevron e_q^A, nabla_v_q kappa_q
-    + "grad" V_q - (nabla_v_q pi_A)(e_q) chevron.r - epsilon F_q (e_q^A)
+    dot(h)(v_q, F_q) = (d h_0)_q (v_q) + epsilon chevron sigma_q^cal(A), nabla_v_q kappa_q
+    + "grad" V_q - (nabla_v_q pi_cal(A))(sigma_q) chevron.r - epsilon chevron F_q ; sigma_q^cal(A) chevron.r
   $<eqn-the-goal>
-  where $e_q = v_q - kappa_q$ and $nabla_v_q pi_A$ is the covariant derivative of $pi_A$ as
+  where $sigma_q = v_q - kappa_q$ and $nabla_v_q pi_cal(A)$ is the covariant derivative of $pi_cal(A)$ as
   a (1, 1)-tensor field.
 ], [
   Let $dot(q) : I(v_q) --> T Q$ be the unique maximal solution to @eqn-SMCS-eqns-of-motion 
   under a control force $F$ with $F(v_q) = F_q$, such that $dot(q)(0) = v_q$. We have
   by @thm-metric-connection-property and @lem-cov-derivative-tensor-field that 
   $
-    d / (d t) 1/2 norm(e^A)^2 &= d / (d t) 1/2 chevron e^A, e^A chevron.r  \
-    &= chevron e^A, nabla_dot(q)(e^A) chevron.r  \
-    &= chevron e^A, (nabla_dot(q)e)^A + (nabla_dot(q) pi_A)(e) chevron.r.
+    d / (d t) 1/2 norm(sigma^cal(A))^2 &= d / (d t) 1/2 chevron sigma^cal(A), sigma^cal(A) chevron.r  \
+    &= chevron sigma^cal(A), nabla_dot(q)(sigma^cal(A)) chevron.r  \
+    &= chevron sigma^cal(A), (nabla_dot(q)sigma)^cal(A) + (nabla_dot(q) pi_cal(A))(sigma) chevron.r.
   $
-  Now apply linearity $(nabla_dot(q) e = nabla_dot(q) dot(q) - nabla_dot(q) kappa_q)$ to get
+  Now apply linearity $(nabla_dot(q) sigma = nabla_dot(q) dot(q) - nabla_dot(q) kappa_q)$ to get
   $
-    &= chevron e^A, (nabla_dot(q) pi_A)(e) - nabla_dot(q)kappa_q chevron.r + 
-    chevron e^A, nabla_dot(q) dot(q) chevron.r.
+    &= chevron sigma^cal(A), (nabla_dot(q) pi_cal(A))(sigma) - nabla_dot(q)kappa_q chevron.r + 
+    chevron sigma^cal(A), nabla_dot(q) dot(q) chevron.r.
   $
   Finally, applying @eqn-SMCS-eqns-of-motion (the equations of motion) gives
   $
-    &= chevron e^A, (nabla_dot(q) pi_A)(e) - nabla_dot(q)kappa_q - "grad" V_q chevron.r + 
-    chevron F(dot(q)); e^A chevron.r.
+    &= chevron sigma^cal(A), (nabla_dot(q) pi_cal(A))(sigma) - nabla_dot(q)kappa_q - "grad" V_q chevron.r - 
+    chevron F(dot(q)); sigma^cal(A) chevron.r.
   $
   Since $dot(h)(v_q, F_q) = d / (d t)|_(t = 0) h(dot(q))$, @eqn-the-goal follows by 
   substituting the above into 
   $d / (d t)|_(t = 0) h(dot(q)) = 
-  (d(h_0)_q dot(q) - epsilon / 2 d / (d t) norm(e^A)^2)|_(t = 0)$.
+  ((d h_0)_q dot(q) - epsilon / 2 d / (d t) norm(sigma^cal(A))^2)|_(t = 0)$.
 ], label: <lem-lemma-3>)
 
 The next theorem establishes that $h$ is indeed a CBF, provided that the unactuated distribution
@@ -2729,9 +2314,9 @@ is not needed for configuration safety.
 #theorem("h is a CBF", [
   Consider an SMCS $Sigma = (Q, g, V, cal(F))$. Let $h_0$ be a configuration safety 
   specification, and let $kappa in frak(X)(Q)$ be a smooth vector field as obtained from 
-  @lem-safety-filter. Suppose that $cal(U)_q Q subset ker d(h_0)_q$ for all 
+  @lem-safety-filter. Suppose that $cal(U)_q Q subset ker (d h_0)_q$ for all 
   $q in cal(D)_0$. Then, for all $epsilon > 0$, $h$ from @eqn-CBF-from-safety-spec is a
-  CBF for $Sigma$ on $T cal(D)_0 subset T Q$, with the same $alpha in cal(K)_oo$ as on 
+  CBF for $Sigma$ on $T cal(D)_0 subset T Q$, with the same $alpha in cal(K)^e_oo$ as on 
   @lem-safety-filter.
 ], [
   We will prove that 
@@ -2744,19 +2329,19 @@ is not needed for configuration safety.
   $(v_q - kappa_q)^(cal(A)) = 0$. Fix any $F_q in cal(F)_q$. As $v_q$ admits a unique 
   decomposition $v_q = v_q^cal(A) + v_q^(cal(U))$, it must satisfy 
   $v_q = kappa_q^cal(A) + v_q^cal(U)$. Now apply @lem-lemma-3. Since the actuated error 
-  $e^cal(A)$ is zero, the expression reduces to
+  $sigma^cal(A)$ is zero, the expression reduces to
   $
-    dot(h)(v_q, F_q) = d(h_0)_q v_q,
+    dot(h)(v_q, F_q) = (d h_0)_q v_q,
   $
-  and since $cal(U)_q Q subset ker d(h_0)_q$, we can see that 
+  and since $cal(U)_q Q subset ker (d h_0)_q$, we can see that 
   $
-    dot(h)(v_q, F_q) = d(h_0)_q (kappa_q^cal(A) + v_q^cal(U)) = d(h_0)_q kappa^cal(A)_q
-    = d(h_0)_q kappa_q,
+    dot(h)(v_q, F_q) = (d h_0)_q (kappa_q^cal(A) + v_q^cal(U)) = (d h_0)_q kappa^cal(A)_q
+    = (d h_0)_q kappa_q,
   $
   where the last equality just follows from writing 
   $kappa_q = kappa_q^cal(A) + kappa_q^cal(U)$. Now by @lem-safety-filter, $kappa_q$ satisfies
   $
-    dot(h)(v_q, F_q) = d(h_0)_q kappa_q > -alpha(h_0 (q)).
+    dot(h)(v_q, F_q) = (d h_0)_q kappa_q > -alpha(h_0 (q)).
   $
   Now since $(v_q - kappa_q)^cal(A) = 0$, we have $h_0(v_q) = h_0(q)$. Replacing this in the
   above equation completes the first case.
@@ -2774,14 +2359,14 @@ is not needed for configuration safety.
   for all $v_q in T cal(D)_0$, as we wanted.
 ], label: <thm-CBF-main>)
 
-Finally, we prove that under the circumstances of @thm-CBF-main, the set $C_0$ is actually
+Finally, we prove that under the circumstances of @thm-CBF-main, the set $cal(C)_0$ is actually
 forward invariant.
 
 #theorem("Forward invariance under CBF control", [
   Consider the setting of @thm-CBF-main. Let $F$ be any locally Lipschitz control force for
-  which $dot(h)(v_q, F(v_q)) >= -alpha(h(v_q))$ for all $v_q in T D_0$. For any safe initial 
+  which $dot(h)(v_q, F(v_q)) >= -alpha(h(v_q))$ for all $v_q in T cal(D)_0$. For any safe initial 
   velocity $dot(q)(0) = dot(q)_0$ with $h(dot(q)_0) >= 0$, the trajectory 
-  $dot(q) : I(dot(q)_0) --> T Q$ of the closed-loop system satisfies $q(t) in C_0$ for all
+  $dot(q) : I(dot(q)_0) --> T Q$ of the closed-loop system satisfies $q(t) in cal(C)_0$ for all
   $t in I_(>= 0)(dot(q)_0)$.
 ], [
   We'll apply @thm-forward-invariance, with $X = X_F$ as our vector
@@ -2796,8 +2381,8 @@ Now we can apply the theory of safety filters that we described in @subseq-safet
 with only minor modifications. To see this, recall that we may write $dot(h)$ as 
 $
   dot(h)(v_q, F_q) = (d h_0)_q (v_q) + 
-  underbrace((epsilon chevron e_q^cal(A), nabla_v_q kappa_q + "grad" V_q - (nabla_v_q pi_cal(A) (e_q)) chevron.r), =: c(v_q)) 
-  - epsilon chevron F_q ; e^cal(A) chevron.r,
+  underbrace((epsilon chevron sigma_q^cal(A), nabla_v_q kappa_q + "grad" V_q - (nabla_v_q pi_cal(A))(sigma_q) chevron.r), =: c(v_q)) 
+  - epsilon chevron F_q ; sigma^cal(A) chevron.r,
 $
 hence $dot(h)$ is affine in $F_q$. Now we can define a metric on the fiber $cal(F)_q$
 as follows: 
@@ -2805,7 +2390,7 @@ $
   g_cal(F)(F_q, H_q) = g(F_q^sharp, H_q^sharp),
 $
 this is known as the _dual metric_ on $cal(F) subset T^* Q$. We can then see that 
-$chevron F ; e^cal(A) chevron.r = g_cal(F)(F, (e^cal(A))^flat)$.
+$chevron F ; sigma^cal(A) chevron.r = g_cal(F)(F, (sigma^cal(A))^flat)$.
 
 Now suppose we are given some desired control force $F_d$.
 With this simpler form, we can consider the optimization problem
@@ -2816,13 +2401,15 @@ $
 This is completely analogous to the CBF-QP we defined in @subseq-safety-filters, and the 
 closed-form solution also carries over exactly, since the proof there only involved the
 usage of Cauchy-Schwarz on the fibers. The only difference is that $c$ replaces $f$, 
-and $-epsilon (e^cal(A))^flat$ replaces $G^* nabla h$. Thus we get the expression
+and $-epsilon (sigma^cal(A))^flat$ replaces $G^* "grad" h$. Thus we get the expression
 (and safety filter)
 $
-  F_"QP" = F_d - epsilon lambda_"QP" (a, b) (e^cal(A))^flat,
+  F_"QP" = F_d - epsilon lambda_"QP" (a, b) (sigma^cal(A))^flat,
 $<eqn-final-safety-filter>
 where $a(v_q) = alpha(h(v_q)) + dot(h)(v_q, F_d (v_q))$, and 
-$b(v_q) = epsilon^2 norm(e^cal(A))^2_g$.
+$b(v_q) = epsilon^2 norm(sigma^cal(A))^2_g$.
+
+#pagebreak()
 
 = Simulated example and results <sec-simulation>
 
@@ -2883,7 +2470,7 @@ $
 Then we have that $dot(q)(t) = dot(R)(t) = R(t) hat(Omega(t)) in T_R(t)"SO"(3)$. Now we want
 to compute $nabla_dot(q) dot(q)$. To do this, we will show that $dot(q)$ is extendible. 
 It is easiest to see if we identify $T_R(t)"SO"(3)$ with $RR^3$. Then the standard basis 
-$e_i$ gives a left invariant vector field $(e_i)^L_(R) = R e_i$. 
+$e_i$ gives a left-invariant vector field $(e_i)^L_(R) = R e_i$. 
 Now we can define a vector field along $q$ by 
 $
   V(t) = sum_i Omega_i (t) (e_i)^L_R(t),
@@ -2943,8 +2530,8 @@ Let us now describe the actuation geometry in an explicit way.
 The unactuated distribution should be the coannihilator of $cal(F)$, and under the
 identifications we've made this is just ${Omega : tau^T Omega = 0 forall tau} = "span" e_3$. 
 Then
-the actuated distribution is $U^perp = "span"{e_1, e_2}$. The projection maps are given
-by $pi^A = P = "diag"(1, 1, 0)$ and $pi_U = "diag"(0, 0, 1)$.
+the actuated distribution is $cal(U)^perp = "span"{e_1, e_2}$. The projection maps are given
+by $pi_cal(A) = P = "diag"(1, 1, 0)$ and $pi_cal(U) = "diag"(0, 0, 1)$.
 
 Let us now consider the safety specification. We use the same one as in 
 @bundles, i.e. 
@@ -2975,28 +2562,28 @@ $
   = 1 / J_perp vec(-w_2 (t), w_1 (t), 0).
 $
 Hence, we have the expression $kappa_q (R) = delta / J_perp vec(-w_2 (t), w_1 (t), 0)$.
-Now we can compute the control barrier function. We define $e = Omega - kappa_q(R)$, so
-that $e^cal(A) = pi_cal(A) e = (e_1, e_2, 0)$. The norm is induced by the kinetic energy
-metric, so $norm(e^cal(A))^2 = J_perp (e_1^2 + e_2^2)$, and hence 
+Now we can compute the control barrier function. We define $sigma = Omega - kappa_q(R)$, so
+that $sigma^cal(A) = pi_cal(A) sigma = (sigma_1, sigma_2, 0)$. The norm is induced by the kinetic energy
+metric, so $norm(sigma^cal(A))^2 = J_perp (sigma_1^2 + sigma_2^2)$, and hence 
 $
-  h(R, Omega) &= h_0(R) - epsilon / 2 norm(e^cal(A))^2 = \
-  &= w_3 - cos(theta_"safe") - (epsilon J_perp) / 2 (e_1^2 + e_2^2).
+  h(R, Omega) &= h_0(R) - epsilon / 2 norm(sigma^cal(A))^2 = \
+  &= w_3 - cos(theta_"safe") - (epsilon J_perp) / 2 (sigma_1^2 + sigma_2^2).
 $
-There are explicit expressions for the $e_i$:
-- $e_1 = Omega_1 + (delta w_2) / J_perp$
-- $e_2 = Omega_2 - (delta w_1) / J_perp$
+There are explicit expressions for the $sigma_i$:
+- $sigma_1 = Omega_1 + (delta w_2) / J_perp$
+- $sigma_2 = Omega_2 - (delta w_1) / J_perp$
 Computing the derivative of $h$ is now a matter of using the identities  
 $dot(w) = w times Omega$, $J dot(Omega) + (Omega times J Omega) = tau$, 
 as well as the chain rule. The computation is quite mechanical, so 
 we omit it. The final expression for $dot(h)$ is 
 $
-  dot(h) = (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (e_1 a_1 + e_2 a_2) - epsilon
-  (e_1 tau_1 + e_2 tau_2),
+  dot(h) = (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (sigma_1 nu_1 + sigma_2 nu_2) - epsilon
+  (sigma_1 tau_1 + sigma_2 tau_2),
 $
 where 
 $
-  a_1 = 1 / J_perp ((J_perp - J_3) Omega_2 Omega_3 + delta (w_3 Omega_1 - w_1 Omega_3)), \
-  a_2 = 1 / J_perp (-(J_perp - J_3) Omega_1 Omega_3 + delta (w_3 Omega_2 - w_2 Omega_3)). \
+  nu_1 = 1 / J_perp ((J_perp - J_3) Omega_2 Omega_3 + delta (w_3 Omega_1 - w_1 Omega_3)), \
+  nu_2 = 1 / J_perp (-(J_perp - J_3) Omega_1 Omega_3 + delta (w_3 Omega_2 - w_2 Omega_3)). \
 $
 
 As an aside, we note also that we can choose the $cal(K)^e_oo$ function $alpha$ from 
@@ -3022,19 +2609,19 @@ $
 $
 and hence consider the replacement 
 $
-  (R, Omega, tau) |-> (R S_theta S_theta^T Omega, S_theta^T tau) = (R', S', tau').
+  (R, Omega, tau) |-> (R S, S^T Omega, S^T tau) = (R', Omega', tau').
 $
-Now we examine the dynamics:
+where $S = e^(theta hat(e)_3)$ is an arbitrary rotation in $"SO"(2)$, realized as
+a subgroup of $"SO"(3)$ where the $e_3$-axis is fixed. Now we examine the dynamics:
 $
- dot(R') = dot(R) S_theta = R hat(Omega) S_theta = R S (S^T hat(Omega) S) = R' hat(S^T Omega).
+ dot(R') = dot(R) S = R hat(Omega) S = R S (S^T hat(Omega) S) = R' hat(S^T Omega).
 $
-This shows that $dot(R') = R' hat(Omega')$, provided we can show that 
+This shows that $dot(R') = R' hat(Omega')$, since 
 $S^T hat(Omega) S = hat(S^T Omega)$.
 
-Now the hard part, which is proving that the second equation is invariant.
-
-We need two facts.
-1. $S^T J S = J$. This follows from $J = "diag"(J_1, J_2, J_3)$ with $J_1 = J_2$.
+Now we will also show that the differential equation for $Omega$ is invariant. We need
+two facts.
+1. $S^T J S = J$. This follows from $J = "diag"(J_perp, J_perp, J_3)$.
 2. $S^T Omega times S^T Omega'= S^T (Omega times Omega')$.
 
 Then, with $Omega' = S^T Omega$, we get
@@ -3053,16 +2640,8 @@ then
 $
   S^T tau = vec(*, *, 0),
 $
-meaning that $tau'$ has the same actuation conditions as $tau$. We conclude (we really should
-show that the control barrier function also reduces, but alas) that the map 
-$
-  "SO"(3) --> S^2
-$
-that we described above is 
-
-(Need to know how to state this correctly)
-
-The map $R |-> R e_3$ descends to an isomorphism 
+meaning that $tau'$ has the same actuation conditions as $tau$. We conclude that
+the map $R |-> R e_3$ descends to an isomorphism 
 $
   "SO"(3) slash "SO"(2) tilde.equiv S^2,
 $
@@ -3088,15 +2667,15 @@ $
   dot(Omega) times e_3 = vec(dot(Omega)_2, -dot(Omega)_1, 0),
 $
 and from $J dot(Omega) = tau - Omega times J Omega$,
-where $rho = (J_1 - J_3) / J_1$,
+where $rho = (J_perp - J_3) / J_perp$,
 $
-  dot(Omega)_1 = rho Omega_2 Omega_3 + tau_1 / J_1, \
-  dot(Omega)_2 = -rho Omega_1 Omega_3 + tau_2 / J_1. 
+  dot(Omega)_1 = rho Omega_2 Omega_3 + tau_1 / J_perp, \
+  dot(Omega)_2 = -rho Omega_1 Omega_3 + tau_2 / J_perp. 
 $
 Putting these two expressions together, we obtain the following:
 $
   dot(Omega) times e_3 = -rho Omega_3 vec(Omega_1, Omega_2, 0) + 
-  1 / J_1 vec(tau_2, -tau_1, 0).
+  1 / J_perp vec(tau_2, -tau_1, 0).
 $
 But we are not quite done yet. We have that 
 $
@@ -3105,23 +2684,23 @@ $
 $
 Finally, combining all these expressions with the one in the bracket yields
 $
-  dot.double(z) = (J_3 Omega_3) / J_1 (z times dot(z)) - norm(dot(z))^2 z + u,
+  dot.double(z) = (J_3 Omega_3) / J_perp (z times dot(z)) - norm(dot(z))^2 z + u,
 $
-with $u = 1 / J_1 R(tau_2, -tau_1, 0)$.
+with $u = 1 / J_perp R(tau_2, -tau_1, 0)$.
 
-It can be shown that this system is fully actuated, but we shall
-not go into a proof of this. We can also find an unsafe nominal PD controller as follows.
+It can be shown that this system is fully actuated, but we will
+prove this. We can also find an unsafe nominal PD controller as follows.
 Define $omega_d = z_d times dot(z)_d$, so that $dot(omega)_d = z_d times dot(z)_d$.
 Moreover, define the projection onto $z$ by $P_z$, i.e. 
 $
   P_z (u) = u - (z^T u)z,
 $
-and introduce the velocity error coordinate $e_v = v - omega_d times z$. Here $v = dot(z)$, 
+and introduce the velocity error coordinate $sigma_v = v - omega_d times z$. Here $v = dot(z)$, 
 simply.
 Now we define the PD controller by 
 $
-  u_d = k_p P_z (z_d) - k_d e_v + dot(omega)_d times z + P_z (omega_d times v) - 
-    (J_3 Omega_3) / J_1 (z times v)
+  u_d = k_p P_z (z_d) - k_d sigma_v + dot(omega)_d times z + P_z (omega_d times v) - 
+    (J_3 Omega_3) / J_perp (z times v)
 $
 Instead of formally proving that this makes the system track $z_d$ stably, we instead
 use a computed example to illustrate its effectiveness (this thesis has enough proofs as it
@@ -3139,24 +2718,24 @@ Omega[0] = 0
 def compute_torque(i, R, Om):
     z   = R[:, 2]                              # R e_3
     v   = R @ [Om[1], -Om[0], 0]               # zdot = R (Om x e_3)
-    lam = J_3 * Om[2] / J_1
+    lam = J_3 * Om[2] / J_perp
 
     a_pd = Proj(z, Zd_all[i])                  # Proj corresponds to P_z
-    e_v  = v - cross(Wd_all[i], z)
-    u_d  = (k_p * a_pd - k_d * e_v
+    sigma_v  = v - cross(Wd_all[i], z)
+    u_d  = (k_p * a_pd - k_d * sigma_v
             + cross(dWd_all[i], z)
             + Proj(z, cross(Wd_all[i], v))
             - lam * cross(z, v))
 
     u_b   = R.T @ u_d
-    tau_d = [-J_1 * u_b[1],  J_1 * u_b[0]]
+    tau_d = [-J_perp * u_b[1],  J_perp * u_b[0]]
     return append(tau_d, 0)
 
 # ---------- simulation loop ----------
 for i in range(n_steps - 1):
     Ri, Om = R[i], Omega[i]
     tau = compute_torque(i, Ri, Om)
-    Omega[i+1] = Om + Delta * (I_inv @ (tau - cross(Om, I @ Om)))
+    Omega[i+1] = Om + Delta * (J_inv @ (tau - cross(Om, J @ Om)))
     R[i+1]     = norm_matrix(Ri + Delta * Ri @ hat(Om))
 ```
 
@@ -3173,28 +2752,32 @@ The only remaining part is to find an explicit expression for the safety filter
 @eqn-final-safety-filter. This is fairly easy; we need only use expressions we have 
 already derived. Recall that the safety filter was given by 
 $
-  F_"QP" = F_d - epsilon lambda_"QP" (a, b) (e^cal(A))^flat,
+  F_"QP" = F_d - epsilon lambda_"QP" (a, b) (sigma^cal(A))^flat,
 $
 where $a(v_q) = alpha(h(v_q)) + dot(h)(v_q, F_d (v_q))$, and 
-$b(v_q) = epsilon^2 norm(e^cal(A))^2_g$.
+$b(v_q) = epsilon^2 norm(sigma^cal(A))^2_g$.
 We have in our case 
 $
-  e^cal(A) =: e = vec(Omega_1 + mu w_2, Omega_2 - mu w_1).
+  sigma^cal(A) =: sigma = vec(Omega_1 + mu w_2, Omega_2 - mu w_1).
 $
-Hence $b = epsilon^2 norm(e)^2$.
-As for $a$, recall that we chose the $cal(K)^oo_e$ function $alpha(r) = gamma r$ for some
+Hence $b = epsilon^2 norm(sigma)^2$.
+As for $a$, recall that we chose the $cal(K)^e_oo$ function $alpha(r) = gamma r$ for some
 chosen $gamma > 0$. Combine this with the expressions for $h$ and $dot(h)$ to get 
-$
-  a = gamma (w_3 - cos(theta_"safe") - (epsilon J_perp) / 2)
-  + (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (e_1 a_1 + e_2 a_2) 
-  - epsilon (e_1 tau_1 + e_2 tau_2)
-$
+
+#math.equation(block: true, numbering: none)[
+  $
+    a = gamma (w_3 - cos(theta_"safe") - (epsilon J_perp) / 2 (sigma_1^2 + sigma_2^2))
+    + (w_1 Omega_2 - w_2 Omega_1) - epsilon J_perp (sigma_1 nu_1 + sigma_2 nu_2) 
+    - epsilon (sigma_1 tau_1 + sigma_2 tau_2)
+  $
+
+]
 Hence the full safety filter looks like 
 
 $
   tau = cases(
     tau_d &"if" a >= 0 "or" b = 0,
-    tau_d - a / b e quad &"otherwise"
+    tau_d + a / (epsilon norm(sigma)^2) sigma quad &"otherwise"
   )
 $
 
@@ -3216,35 +2799,39 @@ Below is pseudocode for the filtered control algorithm. Only the new parts are h
       w   = R.T[:, 2]                        # NEW: w = R^T e_3
       z   = R[:, 2]                          # z = R e_3
       v   = R @ [Om[1], -Om[0], 0]           # zdot = R (Om x e_3)
-      lam = J_3 * Om[2] / J_1
+      lam = J_3 * Om[2] / J_perp
 
       # nominal geometric PD on S^2
       a_pd = Proj(z, Zd_all[i])
-      e_v  = v - cross(Wd_all[i], z)
-      u_d  = (k_p * a_pd - k_d * e_v
+      sigma_v  = v - cross(Wd_all[i], z)
+      u_d  = (k_p * a_pd - k_d * sigma_v
               + cross(dWd_all[i], z)
               + Proj(z, cross(Wd_all[i], v))
               - lam * cross(z, v))
 
       u_b   = R.T @ u_d
-      tau_d = [-J_1 * u_b[1],  J_1 * u_b[0]]
+      tau_d = [-J_perp * u_b[1],  J_perp * u_b[0]]
 
       # ---- safety filter ----
-      mu  = delta / J_1                                          # NEW
-      e_1 = Om[0] + mu * w[1]                                    # NEW
-      e_2 = Om[1] - mu * w[0]                                    # NEW
-      h   = w[2] - cos(theta_safe) - epsilon * J_1 * 0.5 * (e_1**2 + e_2**2)   # NEW
-      a_1 = rho * Om[1] * Om[2] + mu * (w[2] * Om[0] - w[0] * Om[2])           # NEW
-      a_2 = -rho * Om[0] * Om[2] + mu * (w[2] * Om[1] - w[1] * Om[2])          # NEW
-      beta = (w[0] * Om[1] - w[1] * Om[0]) - epsilon * J_1 * (e_1 * a_1 + e_2 * a_2)  # NEW
-      n   = -epsilon * [e_1, e_2]                                # NEW
-      a_f = beta + dot(n, tau_d) + gamma * h
+      mu  = delta / J_perp                                         # NEW
+      sigma_1 = Om[0] + mu * w[1]                                  # NEW
+      sigma_2 = Om[1] - mu * w[0]                                  # NEW
+      h   = w[2] - cos(theta_safe) - epsilon * J_perp * 0.5 * (sigma_1**2 + sigma_2**2) # NEW
+      nu_1 = rho * Om[1] * Om[2] + mu * (w[2] * Om[0] - w[0] * Om[2]) # NEW
+      nu_2 = -rho * Om[0] * Om[2] + mu * (w[2] * Om[1] - w[1] * Om[2]) # NEW
+      beta = (w[0] * Om[1] - w[1] * Om[0]) - epsilon * J_perp * (sigma_1 * nu_1 + sigma_2 * nu_2) # NEW
+      n   = -epsilon * [sigma_1, sigma_2]                          # NEW
+      a_f = beta + dot(n, tau_d) + gamma * h                       # NEW
+      b   = dot(n, n)                                              # NEW
+      if b <= 1e-12 or a_f >= 0:                                   # NEW
+          return append(tau_d, 0)                                  # NEW
+      return append(tau_d - a_f / b * n, 0)                        # NEW
 
   # ---------- simulation loop ----------
   for i in range(n_steps - 1):
       Ri, Om = R[i], Omega[i]
       tau = compute_torque(i, Ri, Om)
-      Omega[i+1] = Om + Delta * (I_inv @ (tau - cross(Om, I @ Om)))
+      Omega[i+1] = Om + Delta * (J_inv @ (tau - cross(Om, J @ Om)))
       R[i+1]     = norm_matrix(Ri + Delta * Ri @ hat(Om))
 
   ```
@@ -3265,13 +2852,10 @@ keeps the state within the safe region.
 )<fig-sphere-plot>
 
 It should be noted that there is some deviation between the reference and the signal, even 
-when the system is inside the safe region. There could be multiple reasons for this:
+when the system is inside the safe region. This could be due to integration errors in the 
+explicit Euler method, or suboptimal tuning of the feedback/filter variables.
 
-- Integration errors due to the basic explicit Euler method
-- Discrepancies in the tuning of the filter variables
-- Not really much else to be honest...
-
-This discrepancy can be improved by increasing the gains in the PD controller. With 
+The performance can be somewhat improved by increasing the gains in the PD controller. With 
 increased gains
 $k_d = k_p = 4$, @fig-sphere-plot-high-gain shows that the result tracks the reference more 
 closely.
@@ -3298,11 +2882,11 @@ listed in @table-parameters.
 #figure(
   table(
     columns: 2,
-    $J_1 = J_2$, $4$,
+    $J_perp$, $4$,
     $J_3$, $10$,
     $k_p$, $1 "or" 4$,
     $k_d$, $1 "or" 4$,
-    $k$, $1$,
+    $delta$, $1$,
     $epsilon$, $0.1$,
     $gamma$, $1$,
   ),
@@ -3342,10 +2926,6 @@ they still provide a rigorous theoretical framework for kinematics via the group
 $"SO"(3)$ and $"SE"(3)$. In a sense, Lie groups create a bridge between the abstract
 differential-geometric perspective and the computationally practical matrix-ODE perspective 
 that engineers usually use. 
-
-In conclusion... 
-
-Lie groups cool.
 
 #pagebreak()
 
