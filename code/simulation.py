@@ -10,7 +10,7 @@ jax.config.update("jax_enable_x64", True)
 # Simulation params
 n_steps = 10000
 t_end = jnp.pi * 16
-delta = t_end / n_steps
+Delta = t_end / n_steps
 
 def hat(w):
     return np.array([[0, -w[2], w[1]],
@@ -52,7 +52,7 @@ USE_FILTER = True
 k_p = 4
 k_d = 4
 
-k = 1 # This should really be delta to correspond with the text
+delta = 1 # This should really be delta to correspond with the text
 epsilon = 0.1
 gamma = 1
 
@@ -84,7 +84,7 @@ def compute_torque(i, R, Om):
     tau_d = np.array([-J_1 * u_b[1], J_1 * u_b[0]])
     if not USE_FILTER:
         return np.append(tau_d, 0)
-    mu = k / J_1
+    mu = delta / J_1
     e_1 = Om[0] + mu * w[1]
     e_2 = Om[1] - mu * w[0]
     h = w[2] - np.cos(theta_safe) - epsilon * J_1 * 0.5 * (e_1 ** 2 + e_2 ** 2)
@@ -104,8 +104,8 @@ def compute_torque(i, R, Om):
 for i in range(n_steps - 1):
     Ri, Om = R[i], Omega[i]
     tau = compute_torque(i, Ri, Om)
-    Omega[i + 1] = Om + delta * (I_inv @ (tau - np.cross(Om, I @ Om)))
-    R[i + 1] = norm_matrix(Ri + delta * Ri @ hat(Om))
+    Omega[i + 1] = Om + Delta * (I_inv @ (tau - np.cross(Om, I @ Om)))
+    R[i + 1] = norm_matrix(Ri + Delta * Ri @ hat(Om))
 
 # claude-generated plotting tool
 def plot_s2(Z, Zd=None, theta_safe=None, elev=25, azim=-60):
