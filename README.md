@@ -40,14 +40,16 @@ it uses (`cetz`, `fletcher`, `headcount`) automatically on the first compile.
 typst compile prosjekt.typ
 ```
 
-Use `typst watch prosjekt.typ` to recompile live while editing.
-
 ## Running the simulation
 
 The simulation needs Python 3 (the thesis used 3.14) and these packages:
 
 ```sh
 pip install numpy matplotlib jax pytransform3d
+```
+
+To run the script, use (from the root of the directory)
+```sh
 python code/simulation.py
 ```
 
