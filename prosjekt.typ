@@ -183,29 +183,6 @@ referred to as a smooth manifold.
   A tautological example is $RR^n$ with the single chart $(RR^n, id_(RR^n))$.
 ])
 
-#example("Projective space", [
-  The $n$-th real projective space is the topological space consisting of lines through the
-  origin. More precisely, it is described by a quotient of $RR^(n+1) backslash {0}$
-  where two points $x, y$
-  are identified if $(x_0, .., x_n) = lambda(y_0, ..., y_n)$ for some $0 != lambda in RR$.
-  We denote the class of a point $x$ by $[x_0:...:x_n]$. The correct way to view this is
-  as the line in $RR^(n + 1)$ that goes through the origin and the point $x$. Denote this
-  space by $RR P^n$.
-
-  We give $RR P^n$ the quotient topology from $RR^(n + 1)$ and pick a cover as follows. Set
-  $U_i = {[x_0 : ... : x_n] in RR P^n | x_i != 0}$. This is an open subset, and since any
-  line $[x_0 : ... : x_n]$ must have at least one nonzero coordinate, these give a cover of
-  $RR P^n$. The assignment $phi_i : U_i --> RR^n$ given by 
-  $phi_i ([x_0 : ... : x_n]) = (x_0 / x_i, ..., hat(x_i / x_i), ... , x_n / x_i)$
-  (where we exclude the coordinate $x_i / x_i$)
-  provides a homeomorphism 
-  $U_i tilde.equiv RR^n$ so that the transition maps are smooth and hence we get charts
-  for $RR P^n$.
-
-  This example is a classical one, and is heavily studied in other areas of mathematics due
-  to its rich geometric structure.
-])
-
 Using these definitions we can now talk about what a smooth map $f : M --> RR$ should mean.
 Intuitively, we want to check smoothness on charts where we can just consider Euclidean maps.
 
@@ -667,19 +644,9 @@ We often denote the map $theta(t, dash) : M --> M$ by $theta_t$, and the map
 $theta(dash, p) : I --> M$ by $theta^p$.
 
 The flow is called _smooth_ if the map $theta_t$ is a 
-smooth map. It is not too hard to show that any smooth global flow $theta$ gives a vector field 
-$V$ that generates the flow. More precisely,
-
-#proposition([
-  Let $theta : RR times M --> M$ be a smooth global flow. Define a vector field $V$ by
-  $V_p = theta^p '(0)$ (the tangent vector to $theta^p$ at $t = 0$). Then this assignment 
-  gives a (smooth) vector field $V$, and each curve $theta^p$ is an integral curve of $V$.
-  The vector field $V$ is called the _infinitesimal generator_ of $theta$.
-], [
-  See @leesmooth, Proposition 9.7.
-])
-
-However, the converse is only partially true: A vector field $X$ gives only a flow defined 
+smooth map. Any smooth global flow $theta$ gives a vector field 
+$V$ that generates the flow. However, the converse is only partially true: 
+A vector field $X$ gives only a flow defined 
 on some maximal _flow domain_, that is, an open subset $cal(D) subset RR times M$ such that 
 for all $p in M$, the set $cal(D)^p = { t in RR | (t, p) in cal(D) }$ is an open interval
 containing $0$. Then the converse, called the _Fundamental Theorem of Flows_, says the
@@ -761,9 +728,7 @@ invertible.
 A _homomorphism_ of Lie groups is nothing but a group homomorphism that is also smooth. It is
 called an _isomorphism_ if it is both an isomorphism of groups, and a diffeomorphism.
 A subgroup $H subset G$ is called
-a _Lie subgroup_ if the inclusion $iota : H arrow.hook G$ is an immersion. If $iota$ is also an
-embedding, then we call $H$ a _regular Lie subgroup_. Most Lie subgroups we encounter will be
-regular.
+a _Lie subgroup_ if the inclusion $iota : H arrow.hook G$ is an immersion.
 
 #example("Well-known Lie groups", [
   Some well-known examples of Lie groups include:
@@ -900,20 +865,6 @@ It is sometimes possible to compute the Lie algebra explicitly. For instance, as
 suggested, the Lie algebra of $"SO"(3)$ is $frak("so")(3)$, the space of skew-symmetric 
 $3 times 3$-matrices, and the Lie algebra of $"SE"(3)$ is $frak("se")(3)$.
 
-#definition("Adjoint, again", [
-  Let $G$ be a Lie group, and define the _conjugation map_ by $I_g : G --> G$ via
-  $I_g (h) = g h g^(-1)$. This is a group isomorphism that fixes $e in G$, and hence
-  $(d I_g)_e$ is a Lie algebra automorphism $T_e G --> T_e G$. Since $frak(g) = T_e G$, this 
-  gives a Lie algebra automorphism of $frak(g)$, also referred to as the _adjoint_, and 
-  denoted $"Ad"_g$. 
-])
-
-The notation is easy to confuse, but unfortunately standard. In an attempt to illustrate
-the difference between big Ad and little ad, we recall that for $frak("so")(3)$, the
-little ad was given by $"ad"_y (x) = hat(y)x = y times x$. The big Ad is given by 
-$"Ad"_R (hat(y)) = hat(R y)$, for $R in "SO"(3)$ and $y in RR^3$.
-The same notation gives the formula for $"SE"(3)$.
-
 == Fibered manifolds and bundles
 
 Bundles are objects that can be thought of as one manifold sitting "on top of" another. 
@@ -1011,9 +962,6 @@ This section will for the most part follow @leeriem.
   $M$ is a positive definite symmetric bilinear form $g : T_p M times T_p M --> RR$ for each
   $p in M$, that varies smoothly in $p$. A smooth manifold together 
   with a Riemannian metric $g$, denoted $(M, g)$ or just $M$ is called a _Riemannian manifold_.
-  If we replace the positive-definiteness condition with the _non-degeneracy condition_ 
-  (meaning there is no nonzero $u in T_p M$ such that $g(u, v) = 0$ for all $v in T_p M$),
-  then we call $M$ a _pseudo-Riemannian manifold_.
 ])
 
 The Riemannian metric can also be globally defined as a smooth map $g : T M plus.o T M --> RR$ 
@@ -1218,10 +1166,6 @@ for $h in G$ and $v, w in T_h G$.
   for all $X, Y in frak(X)(G)$. 
 ])
 
-Like with metrics, connections can be created from structure on the Lie algebra: Given a 
-bilinear map $B : frak(g) times frak(g) --> frak(g)$, there is a unique left-invariant
-affine connection $nabla$ satisfying $nabla_(xi^L) eta^L = (B(xi, eta))^L$.
-
 The Levi-Civita connection induced by some inner product $I = chevron dot, dot chevron.r$ on 
 $frak(g)$ has an explicit description. To be clear, here the musical isomorphism notation
 $I^flat$ denotes the map $frak(g) --> frak(g^*)$ obtained by taking 
@@ -1326,15 +1270,6 @@ ${e_1, ..., e_n}$ and ${f_1, ..., f_m}$ of the vector spaces $U$ and $V$, a basi
 $U times.o V$ is given by ${e_i times.o f_j}_(i = 0, ..., n, j = 0, ..., m)$. This 
 immediately also implies that the dimension of the tensor product is 
 $dim U times.o V = (dim U)(dim V)$. 
-
-Some other useful properties:
-
-- (Associativity) $U times.o (V times.o W) tilde.equiv (U times.o V) times.o W$
-- (Commutativity) $U times.o V tilde.equiv V times.o U$
-
-If we have linear maps $f : U --> V$ and $g : W --> Z$, we get a unique map 
-$f times.o g : U times.o W --> V times.o Z$, which is defined on elementary tensors by
-$(f times.o g)(u times.o v) = f(u) times.o g(v)$.
 
 This basically means that we can think of the tensor product as some algebraic operation that
 is commutative, associative, and bilinear. Finally, let us denote the _$n$-th tensor power_
@@ -2862,7 +2797,7 @@ closely.
 
 #figure(
   image("images/sphere-plot-high-gain.svg", width: 100%),
-  caption: [Better tracking at higher PD gains.],
+  caption: [Slightly better tracking at higher PD gains.],
 )<fig-sphere-plot-high-gain>
 
 == Numerical parameters and implementation details
